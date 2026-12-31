@@ -18,7 +18,20 @@ const SIZES = "(min-width: 1024px) 1240px, 185vw";
 /** Slices that give the flat door photo a solid steel edge. */
 const EDGE = [1, 2, 3, 4, 5, 6, 7];
 
-export function FurnaceDoor() {
+/** Outline of the yellow ring in the photos, used to lift the furnace front out of the workshop. */
+const RING = "ellipse(20.9% 28.9% at 44.36% 49.4%)";
+
+export function FurnaceDoor({
+  frameClassName = "relative h-[clamp(300px,46svh,430px)] overflow-hidden lg:absolute lg:inset-0 lg:h-auto",
+  stageClassName = "furnace-stage",
+  cutout = false,
+  buttonClassName = "absolute bottom-2 right-4 lg:bottom-8 lg:right-12",
+}: {
+  frameClassName?: string;
+  stageClassName?: string;
+  cutout?: boolean;
+  buttonClassName?: string;
+} = {}) {
   const frame = useRef<HTMLDivElement>(null);
   const touched = useRef(false);
   const reduced = useReducedMotion();
@@ -72,11 +85,11 @@ export function FurnaceDoor() {
   return (
     <div
       ref={frame}
-      className="relative h-[clamp(300px,46svh,430px)] overflow-hidden lg:absolute lg:inset-0 lg:h-auto"
+      className={frameClassName}
     >
-      <div className="furnace-stage">
+      <div className={stageClassName}>
         <motion.div className="furnace-view" style={{ scale: zoom, originX: 0.45, originY: 0.5 }}>
-          <Image src="/images/hero/furnace-open.jpg" alt="" fill priority quality={90} sizes={SIZES} />
+          <Image src="/images/hero/furnace-open.jpg" alt={cutout ? hero.imageAlt : ""} style={cutout ? { clipPath: RING } : undefined} fill priority quality={90} sizes={SIZES} />
 
           {/* Soft white work light on the steel gears */}
           <motion.div
@@ -109,16 +122,18 @@ export function FurnaceDoor() {
             </motion.div>
           </motion.div>
 
+          {!cutout && (
           <motion.div className="absolute inset-0" style={{ opacity: closedPhoto }}>
             <Image src="/images/hero/front.jpg" alt={hero.imageAlt} fill priority quality={90} sizes={SIZES} />
           </motion.div>
+          )}
         </motion.div>
       </div>
 
       <button
         type="button"
         onClick={toggle}
-        className="absolute bottom-2 right-4 z-10 min-h-11 bg-graphite px-4 text-sm font-semibold text-soft transition-colors hover:bg-soft hover:text-graphite lg:bottom-8 lg:right-12 lg:px-5 lg:text-base"
+        className={`${buttonClassName} z-10 min-h-11 bg-graphite px-4 text-sm font-semibold text-soft transition-colors hover:bg-soft hover:text-graphite lg:px-5 lg:text-base`}
       >
         {isOpen ? "Close the door" : "Open the door"}
       </button>
