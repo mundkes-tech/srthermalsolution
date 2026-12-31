@@ -2,14 +2,20 @@
 
 export const QUOTE_EVENT = "quote:select";
 
-/** Scrolls to the quote form and pre-selects the given product. */
+export type QuoteRequest = {
+  product: string;
+  /** Extra lines from the configurator, such as part shape, load and size. */
+  details?: { label: string; value: string }[];
+};
+
+/** Scrolls to the quote form and fills in what the visitor already chose. */
 export function QuoteLink({
-  product,
+  request,
   className,
   children,
   label,
 }: {
-  product: string;
+  request: QuoteRequest;
   className?: string;
   children: React.ReactNode;
   label?: string;
@@ -19,7 +25,7 @@ export function QuoteLink({
       href="#quote"
       aria-label={label}
       className={className}
-      onClick={() => window.dispatchEvent(new CustomEvent(QUOTE_EVENT, { detail: product }))}
+      onClick={() => window.dispatchEvent(new CustomEvent<QuoteRequest>(QUOTE_EVENT, { detail: request }))}
     >
       {children}
     </a>

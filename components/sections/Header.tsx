@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useYellowInView } from "@/components/ui/useYellowInView";
-import { company, nav } from "@/lib/content";
+import { company, t } from "@/lib/content";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export function Header() {
   return (
     <header className="on-light sticky top-0 z-50 border-b border-steel bg-soft">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between pl-5 pr-3 lg:h-[4.5rem] lg:px-12">
-        <a href="#top" aria-label={`${company.name}, back to top`} className="shrink-0">
+        <a href="/#top" aria-label={`${company.name}, back to top`} className="shrink-0">
           <Image
             src="/images/logo-sr-thermal.png"
             alt={company.name}
@@ -36,7 +36,7 @@ export function Header() {
         </a>
 
         <nav aria-label="Main" className="hidden gap-8 lg:flex">
-          {nav.map((n) => (
+          {t.nav.map((n) => (
             <a
               key={n.href}
               href={n.href}
@@ -52,10 +52,10 @@ export function Header() {
             {company.phone.label}
           </a>
           <a
-            href="#quote"
+            href="/#quote"
             className={`btn ${quiet ? "btn-outline" : "btn-yellow"}`}
           >
-            Get a quote
+            {t.ui.quote}
           </a>
         </div>
 
@@ -67,7 +67,7 @@ export function Header() {
           onClick={() => setOpen((v) => !v)}
           className="min-h-11 px-3 font-semibold lg:hidden"
         >
-          {open ? "Close" : "Menu"}
+          {open ? t.ui.close : t.ui.menu}
         </button>
       </div>
 
@@ -77,7 +77,7 @@ export function Header() {
         hidden={!open}
         className="absolute inset-x-0 top-full border-t border-steel bg-soft px-5 pb-6 pt-2 lg:hidden"
       >
-        {nav.map((n) => (
+        {t.nav.map((n) => (
           <a
             key={n.href}
             href={n.href}

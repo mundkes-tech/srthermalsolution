@@ -1,16 +1,18 @@
-import { Clients } from "@/components/sections/Clients";
-import { Divisions } from "@/components/sections/Divisions";
+import { Configurator } from "@/components/sections/Configurator";
+import { Contract } from "@/components/sections/Contract";
 import { Footer } from "@/components/sections/Footer";
+import { Furnaces } from "@/components/sections/Furnaces";
 import { Header } from "@/components/sections/Header";
 import { Hero } from "@/components/sections/Hero";
-import { JobWork } from "@/components/sections/JobWork";
-import { Millivolt } from "@/components/sections/Millivolt";
-import { News } from "@/components/sections/News";
-import { Products } from "@/components/sections/Products";
+import { Inside } from "@/components/sections/Inside";
+import { Parts } from "@/components/sections/Parts";
+import { People } from "@/components/sections/People";
+import { Process } from "@/components/sections/Process";
+import { Proof } from "@/components/sections/Proof";
 import { Quote } from "@/components/sections/Quote";
-import { SpareParts } from "@/components/sections/SpareParts";
 import { MobileBar } from "@/components/ui/MobileBar";
-import { company, seo } from "@/lib/content";
+import { company, defaultLanguage, t } from "@/lib/content";
+import { getCountries } from "@/lib/countries";
 
 // Rebuilt daily so the year in the footer stays correct.
 export const revalidate = 86400;
@@ -19,7 +21,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   name: company.name,
-  description: seo.description,
+  description: t.seo.description,
   url: "https://srthermalsolution.com",
   image: "https://srthermalsolution.com/images/hero/front.jpg",
   telephone: company.people.map((p) => p.phone),
@@ -39,19 +41,20 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a href="#main" className="sr-only z-[60] bg-soft px-5 py-3 font-bold text-graphite focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
-        Skip to content
+        {t.ui.skip}
       </a>
       <Header />
       <main id="main">
         <Hero />
-        <Divisions />
-        <Products />
-        <Millivolt />
-        <JobWork />
-        <SpareParts />
-        <Clients />
-        <News />
-        <Quote />
+        <Proof />
+        <Furnaces />
+        <Inside />
+        <Configurator />
+        <Process />
+        <Contract />
+        <Parts />
+        <People />
+        <Quote countries={getCountries(defaultLanguage)} />
       </main>
       <Footer />
       <MobileBar />

@@ -12,7 +12,15 @@ Nothing below is stated as fact on the website until it is confirmed. Until then
 
 ## Products
 7. For each furnace: maximum load, usable chamber size, temperature range, heating type and gases used.
-8. Which furnace do your engineers recommend for which part, load and size? The configurator needs these rules.
+8. Which furnace do your engineers recommend for which part, load and size? The configurator needs these rules. Today it uses this simple table, which an engineer must check:
+
+   | Process | Long shafts and rods | Gears, rings, dies, blocks, small parts |
+   |---|---|---|
+   | Gas nitriding | Pit type gas nitriding | Horizontal gas nitriding, with or without retort |
+   | Gas carburizing | Pit type gas carburizing | Pit type gas carburizing |
+   | Hardening | Pit type hardening | Sealed quench |
+   | Tempering, preheating | Tempering and preheating | Tempering and preheating |
+
 9. Which three furnaces should be the flagships? Our suggestion: horizontal with retort, horizontal without retort, and pit type gas nitriding.
 
 ## Machine tour
@@ -38,3 +46,10 @@ Nothing below is stated as fact on the website until it is confirmed. Until then
 23. Photos or large renders of the three flagship furnaces.
 24. Photos of your team, the workshop, testing and packing for shipment.
 25. Full photos of the Millivolt instruments you supply.
+
+## Shown on the website now, please confirm
+26. "Since 2017", "Building furnaces in Pune, India" and "CEO, more than 19 years in heat treatment furnaces".
+27. The seven order steps. The page says "Draft process, to be confirmed."
+28. The one-line descriptions of the three flagship furnaces, especially the wording about the retort.
+29. The machine tour calls the cabinets beside the furnace "Gas control" and the blue blower "Cooling". Is that correct?
+30. The hero photo was edited: loose hoses above the ring were removed, and the bracket behind the door arm was rebuilt. Is that acceptable until a new photo arrives?
