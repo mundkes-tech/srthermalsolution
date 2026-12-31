@@ -14,7 +14,9 @@ export function useYellowInView(initial: boolean) {
       }
       setInView(visible.size > 0);
     });
-    document.querySelectorAll("[data-yellow-cta]").forEach((el) => io.observe(el));
+    const targets = document.querySelectorAll("[data-yellow-cta]");
+    targets.forEach((el) => io.observe(el));
+    if (!targets.length) setInView(false);
     return () => io.disconnect();
   }, []);
   return inView;
