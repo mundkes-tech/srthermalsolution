@@ -64,4 +64,6 @@ The 3D furnace on the website was made from two photos. These parts are not visi
 35. Door clamps: how do the four handwheels hold the door? In the model, each one is unscrewed and then swings outward, away from a slotted lug on the door.
 36. Door swing: does the door open to the left on the hinge post, and how far? The model opens it about 110 degrees.
 37. Inside: do the gears sit on a tray that slides out on rails? Is the chamber wall ribbed, as in the model?
-38. Not modelled yet: the blower, the control cabinets and the duct above the furnace. Which of these come with every furnace?
+38. Not modelled yet: the blower, the other control cabinets and the duct above the furnace. Which of these come with every furnace?
+39. Gas analyser cabinet: the model follows the workshop photo (white front, blue sides, window, five buttons, main switch, open stand). Is it supplied with every furnace? The screens show simple lines and no readings, and the other brand name on the real cabinet is left out. Is that right?
+40. Machine story: it shows the door, front ring with handwheels, gears on a tray, chamber, insulated body and steel frame as separate parts. Is this how the furnace is really built? Are these the right names?

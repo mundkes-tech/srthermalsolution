@@ -8,6 +8,7 @@ export const en = {
   },
   ui: {
     skip: "Skip to content",
+    concept: "Design concept, not the live website",
     menu: "Menu",
     close: "Close",
     quote: "Get a quote",
@@ -33,6 +34,7 @@ export const en = {
     isoText: "Certified company",
     since: "Since 2017",
     sinceText: "Building furnaces in Pune, India",
+    sinceLine: "Building furnaces in Pune, India, since",
     clients: "Our clients",
   },
   furnaces: {
@@ -69,6 +71,22 @@ export const en = {
   },
   inside: {
     title: "Inside the machine",
+    skip: "Skip to the next section",
+    model: "Illustrative model",
+    chapters: [
+      { name: "Door", text: "The door swings on a side hinge and closes with four handwheels." },
+      { name: "Load", text: "The load of gears slides out on one tray." },
+      { name: "Controls", text: "The gas analyser has its own cabinet, with the displays behind a window." },
+      { name: "Parts", text: "Moved apart, you can see every main part." },
+    ],
+    chapterAlts: [
+      "Illustrative model of the furnace with its door open",
+      "Illustrative model of the furnace with a tray of gears in front of the open chamber",
+      "Illustrative model of a white and blue gas analyser cabinet next to the furnace",
+      "Illustrative model of the furnace moved apart into its main parts",
+    ],
+    /* Same order as LABELS in components/furnace/pose.ts. */
+    labels: ["Door", "Front ring", "Gears", "Chamber", "Body", "Handwheels", "Steel frame"],
     alt: "Gas nitriding furnace in the workshop with its door, control cabinets, blower and gas analyser",
     steps: [
       { id: "door", title: "Door", text: "The door swings on a side hinge and closes with four handwheels." },

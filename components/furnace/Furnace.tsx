@@ -4,19 +4,35 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { buildMaterials, mouthShade, plateTexture, shadeTexture } from "./materials";
-import { CLAMP_ANGLES, CLAMP_RADIUS, FLOOR, HINGE, type Paint } from "./parts";
+import { CABINET, CLAMP_ANGLES, CLAMP_RADIUS, FLOOR, HINGE, type Paint } from "./parts";
+import { APART, CABINET_SPOT, eased, PIVOT, swing, type Pose } from "./pose";
 import type { Built } from "./shapes";
 import type { Packed } from "./model.worker";
 import type { KitData } from "./requestKit";
 
-/** Everything that moves. Anything may write to it; the furnace reads it on each frame. All 0 to 1 except yaw. */
-export type Pose = { yaw: number; door: number; load: number };
+const smooth = eased;
 
-export const PIVOT = -1.45; // The furnace turns about the middle of its body, not its front face.
-const smooth = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * c * (c * (c * 6 - 15) + 10); };
+/** Part of a picture: from the left, from the top, width and height, all 0 to 1. The picture is stored upside down. */
+function patch(width: number, height: number, [l, t, w, h]: [number, number, number, number]) {
+  const g = new THREE.PlaneGeometry(width, height);
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, l + uv.getX(i) * w, 1 - t - h + uv.getY(i) * h);
+  return g;
+}
 
-/** How far the door has swung, in radians. It waits until the handwheels are clear. */
-export const swing = (door: number) => smooth((door - 0.26) / 0.74) * 1.95;
+/** A slanted reflection on the cabinet's window. */
+function sheen(width: number, height: number) {
+  const g = new THREE.PlaneGeometry(width, height, 24, 1);
+  const p = g.attributes.position;
+  const c = new Float32Array(p.count * 4).fill(1);
+  for (let i = 0; i < p.count; i++) {
+    const k = p.getX(i) / width + 0.5;
+    c[i * 4 + 3] = 0.05 + 0.13 * Math.exp(-(((k - 0.26) / 0.1) ** 2)) + 0.07 * Math.exp(-(((k - 0.5) / 0.05) ** 2));
+    p.setX(i, p.getX(i) * 0.94 + p.getY(i) * 0.05);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(c, 4));
+  return g;
+}
 
 function Parts({ built, materials, shadow = true }: { built: Built<Paint>; materials: Record<Paint, THREE.Material>; shadow?: boolean }) {
   return built.map(({ material, geometry }) => (
@@ -64,10 +80,13 @@ export async function assemble(data: KitData) {
   };
   await pause();
   const paint = buildMaterials(data.surfaces);
-  const art = { plate: plateTexture(data.plate), shade: shadeTexture(data.shades.floor), door: shadeTexture(data.shades.door), mouth: mouthShade() };
+  const art = { plate: plateTexture(data.plate), shade: shadeTexture(data.shades.floor), door: shadeTexture(data.shades.door), mouth: mouthShade(),
+    cabinet: plateTexture(data.cabinet), sign: patch(1.46, 0.38, [0, 0, 1, 280 / 1100]),
+    panel: patch(CABINET.window[2], CABINET.window[3], [0, 280 / 1100, 1, 820 / 1100]), sheen: sheen(CABINET.window[2], CABINET.window[3]),
+  };
   await pause();
   const light = studioLight(data.light);
-  const textures = [light, ...paint.textures, art.plate, art.shade, art.door];
+  const textures = [light, ...paint.textures, art.plate, art.cabinet, art.shade, art.door];
   const dispose = () => {
     Object.values(parts).forEach((p) => {
       if (p instanceof THREE.BufferGeometry) p.dispose();
@@ -89,6 +108,11 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
   const load = useRef<THREE.Group>(null);
   const gears = useRef<THREE.InstancedMesh>(null);
   const lamp = useRef<THREE.PointLight>(null);
+  const front = useRef<THREE.Group>(null);
+  const chamber = useRef<THREE.Group>(null);
+  const hinge = useRef<THREE.Group>(null);
+  const mouth = useRef<THREE.MeshBasicMaterial>(null);
+  const cabinet = useRef<THREE.Group>(null);
   const clamps = useRef<(THREE.Group | null)[]>([]);
   const wheels = useRef<(THREE.Group | null)[]>([]);
 
@@ -114,26 +138,48 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
     door.current.rotation.y = -swing(p.door);
     clamps.current.forEach((c) => { if (c) c.rotation.y = smooth((p.door - 0.12) / 0.26) * 1.25; });
     wheels.current.forEach((w) => { if (w) { w.rotation.z = undo * 5; w.position.z = undo * 0.05; } });
-    load.current.position.z = smooth(p.load) * 2.75;
+    // The exploded view slides each group forward along the furnace's own length.
+    const e = smooth(p.explode), far = e * p.spread;
+    load.current.position.z = smooth(p.load) * 2.75 * (1 - e) + APART.load * far;
+    front.current!.position.z = APART.ring * far;
+    chamber.current!.position.z = APART.chamber * far;
+    hinge.current!.position.z = HINGE[2] + APART.door * far;
+    mouth.current!.opacity = 1 - Math.min(1, e * 4);
+    // The cabinet waits out of the picture and comes in as the camera moves over to it.
+    const c = smooth(p.controls);
+    cabinet.current!.visible = c > 0.001;
+    cabinet.current!.position.x = CABINET_SPOT[0] + (1 - c) * 9;
     // Neutral white, never orange. It only comes on as the door lets you see in.
     if (lamp.current) lamp.current.intensity = smooth((p.door - 0.2) / 0.5) * 9;
     // Inside the chamber the studio lights are mostly hidden; outside, the gears catch them fully.
-    paint.gears.envMapIntensity = 0.5 + smooth(p.load) * 0.5;
-    paint.all.tray.envMapIntensity = 0.35 + smooth(p.load) * 0.65;
+    paint.gears.envMapIntensity = 0.5 + Math.max(e, smooth(p.load)) * 0.5;
+    paint.all.tray.envMapIntensity = 0.35 + Math.max(e, smooth(p.load)) * 0.65;
     paint.all.retort.envMapIntensity = 0.16;
   });
 
   return (
+    <>
+    <group ref={cabinet} position={CABINET_SPOT} rotation-y={-0.42}>
+      <Parts built={parts.cabinet} materials={paint.all} />
+      <mesh geometry={art.sign} position={[CABINET.window[0], CABINET.sign, CABINET.depth / 2 + 0.0615]}>
+        <meshStandardMaterial map={art.cabinet} roughness={0.45} metalness={0.1} />
+      </mesh>
+      <mesh geometry={art.panel} position={[CABINET.window[0], CABINET.window[1], CABINET.depth / 2 - 0.045]} receiveShadow>
+        <meshStandardMaterial map={art.cabinet} roughness={0.45} metalness={0.1} />
+      </mesh>
+      <mesh geometry={art.sheen} position={[CABINET.window[0], CABINET.window[1], CABINET.depth / 2 + 0.03]}>
+        <meshBasicMaterial vertexColors transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR + 0.004, 0]} renderOrder={-1}>
+        <planeGeometry args={[4.6, 4.2]} />
+        <meshBasicMaterial map={art.shade} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
     <group ref={root}>
       <group position={[0, 0, -PIVOT]}>
-        <Parts built={parts.ring} materials={paint.all} />
-        <mesh geometry={art.mouth} position-z={0.003}>
-          <meshBasicMaterial vertexColors transparent depthWrite={false} toneMapped={false} />
-        </mesh>
         <Parts built={parts.body} materials={paint.all} />
-        <Parts built={parts.chamber} materials={paint.all} shadow={false} />
+        <group ref={chamber}><Parts built={parts.chamber} materials={paint.all} shadow={false} /></group>
         <Parts built={parts.frame} materials={paint.all} />
-        <Parts built={parts.post} materials={paint.all} />
 
         <group ref={load}>
           <Parts built={parts.tray} materials={paint.all} />
@@ -141,6 +187,12 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
         </group>
         <pointLight ref={lamp} position={[0, 0.86, 0.1]} color="#f5f8ff" intensity={0} distance={5} decay={1.6} />
 
+        <group ref={front}>
+        <Parts built={parts.ring} materials={paint.all} />
+        <mesh geometry={art.mouth} position-z={0.003}>
+          <meshBasicMaterial ref={mouth} vertexColors transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+        <Parts built={parts.post} materials={paint.all} />
         {CLAMP_ANGLES.map((a, i) => (
           <group key={a} position={[Math.cos(a) * CLAMP_RADIUS, Math.sin(a) * CLAMP_RADIUS, 0]} rotation-z={a}>
             <Parts built={parts.yoke} materials={paint.all} />
@@ -150,8 +202,9 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
             </group>
           </group>
         ))}
+        </group>
 
-        <group position={HINGE}>
+        <group ref={hinge} position={HINGE}>
           <group ref={door}>
             <group position={[-HINGE[0], -HINGE[1], -HINGE[2]]}>
               <Parts built={parts.door} materials={paint.all} />
@@ -172,5 +225,6 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
         <meshBasicMaterial map={art.shade} transparent depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
+    </>
   );
 }

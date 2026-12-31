@@ -120,3 +120,72 @@ export function drawNameplate() {
   }
   return c.transferToImageBitmap();
 }
+
+/** The analyser's sign, and the panel behind its window. The screens show plain traces and no readings. */
+export function drawCabinet() {
+  const c = new OffscreenCanvas(1024, 1100);
+  const x = c.getContext("2d")!;
+  x.translate(0, c.height);
+  x.scale(1, -1);
+  // Top 280 rows: the sign.
+  x.fillStyle = "#eef0f2";
+  x.fillRect(0, 0, 1024, 280);
+  x.textBaseline = "middle";
+  x.textAlign = "center";
+  x.fillStyle = "#1d4a94";
+  x.font = "700 112px Arial, Helvetica, sans-serif";
+  x.fillText("GAS ANALYSER", 512, 104, 900);
+  x.font = "italic 700 58px Arial, Helvetica, sans-serif";
+  const [a, b] = ["S. R. ", "THERMAL SOLUTION"];
+  const w = x.measureText(a).width, all = w + x.measureText(b).width;
+  x.textAlign = "left";
+  x.fillStyle = "#c3202a";
+  x.fillText(a, 512 - all / 2, 212);
+  x.fillStyle = "#1d4a94";
+  x.fillText(b, 512 - all / 2 + w, 212);
+  // The rest: the panel. It is 1.44 wide and 1.16 high, so one unit is about 710 pixels.
+  const top = 280, u = 1024 / 1.44, midX = 512, midY = top + 410;
+  const wall = x.createLinearGradient(0, top, 0, 1100);
+  wall.addColorStop(0, "#59626b");
+  wall.addColorStop(0.35, "#87919b");
+  wall.addColorStop(1, "#98a2ab");
+  x.fillStyle = wall;
+  x.fillRect(0, top, 1024, 820);
+  x.fillStyle = "rgba(20,26,32,.35)";
+  for (const [sx, sy] of [[60, 60], [964, 60], [60, 760], [964, 760]]) { x.beginPath(); x.arc(sx, top + sy, 9, 0, 7); x.fill(); }
+  const screen = (cx: number, cy: number, sw: number, sh: number, draw: (l: number, t: number, w: number, h: number) => void) => {
+    const l = midX + (cx - sw / 2) * u, t = midY - (cy + sh / 2) * u;
+    x.fillStyle = "#06131c";
+    x.fillRect(l, t, sw * u, sh * u);
+    draw(l, t, sw * u, sh * u);
+  };
+  screen(0.3, 0.2, 0.44, 0.3, (l, t, sw, sh) => {
+    x.fillStyle = "#0e3a56";
+    x.fillRect(l, t, sw, sh * 0.16);
+    x.strokeStyle = "#174b66";
+    x.lineWidth = 1.5;
+    for (let i = 1; i < 6; i++) { x.beginPath(); x.moveTo(l + 14, t + sh * (0.16 + i * 0.13)); x.lineTo(l + sw * 0.68, t + sh * (0.16 + i * 0.13)); x.stroke(); }
+    for (const [color, high, wave] of [["#5fe0ff", 0.42, 0.05], ["#ffd24a", 0.66, 0.03]] as const) {
+      x.strokeStyle = color;
+      x.lineWidth = 4;
+      x.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const k = i / 60, y = t + sh * (0.9 - (0.9 - high) * (1 - Math.exp(-k * 6)) + Math.sin(k * 17) * wave * k);
+        if (i) x.lineTo(l + 14 + k * (sw * 0.68 - 14), y);
+        else x.moveTo(l + 14, y);
+      }
+      x.stroke();
+    }
+    for (let i = 0; i < 3; i++) { x.fillStyle = ["#1c6f93", "#1c6f93", "#2f9a62"][i]; x.fillRect(l + sw * 0.74, t + sh * (0.26 + i * 0.23), sw * 0.2, sh * 0.15); }
+  });
+  screen(0.06, -0.3, 0.26, 0.2, (l, t, sw, sh) => {
+    for (let i = 0; i < 3; i++) { x.fillStyle = "#3f8fb0"; x.fillRect(l + sw * 0.1, t + sh * (0.18 + i * 0.25), sw * [0.8, 0.55, 0.68][i], sh * 0.1); }
+  });
+  screen(0.46, -0.3, 0.2, 0.2, (l, t, sw, sh) => {
+    x.fillStyle = "#6fd98c";
+    x.fillRect(l + sw * 0.14, t + sh * 0.24, sw * 0.72, sh * 0.13);
+    x.fillStyle = "#e06a5c";
+    x.fillRect(l + sw * 0.14, t + sh * 0.56, sw * 0.46, sh * 0.13);
+  });
+  return c.transferToImageBitmap();
+}

@@ -7,12 +7,18 @@ import { Assembly, box, extrude, gear, hex, hose, pipe, polygon, rod, sector, tu
  * ring is not visible in the photos, so it is an assumption. That is why the page says "Illustrative model".
  */
 export type Paint =
-  | "yellow" | "blue" | "black" | "red" | "cladding" | "steel" | "machined" | "shield" | "darkSteel" | "copper" | "rubber" | "retort" | "tray" | "plate";
+  | "yellow" | "blue" | "black" | "red" | "cladding" | "steel" | "machined" | "shield" | "darkSteel" | "copper" | "rubber" | "retort" | "tray" | "plate" | "white";
 
 export const HINGE: V3 = [-3.02, 0, 0.35];
 export const CLAMP_RADIUS = 1.47;
 export const CLAMP_ANGLES = [45, 135, 225, 315].map((d) => (d * Math.PI) / 180);
 export const FLOOR = -3.46;
+/** The gas analyser cabinet, measured from its own middle. window: centre x, y, width, height. screens: the same, from the window's centre. */
+export const CABINET = {
+  width: 2, height: 4.3, depth: 1.5, bottom: FLOOR + 1, sign: 1.52,
+  window: [0.02, 0.62, 1.44, 1.16] as const,
+  screens: [[0.3, 0.2, 0.44, 0.3], [0.06, -0.3, 0.26, 0.2], [0.46, -0.3, 0.2, 0.2]] as const,
+};
 const TAU = Math.PI * 2;
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -57,6 +63,10 @@ export function buildFurnace(light: boolean) {
   chamber.add("retort", turned(wall, round, false));
   for (const x of [-0.52, 0.52]) chamber.add("tray", box(0.09, 0.12, 3.1, 0.012), [x, -1.02, -1.62]);
 
+  // Outer skin of the chamber. Only seen in the exploded view.
+  chamber.add("shield", turned([[0, -3.44], [0.95, -3.4, 0.15], [1.235, -3.26, 0.12], [1.235, -0.29]], round, false));
+  for (const z of [-0.9, -1.9, -2.9]) chamber.add("shield", turned([[1.22, z - 0.03], [1.252, z - 0.03, 0.008], [1.252, z + 0.03, 0.008], [1.22, z + 0.03]], round));
+
   const chamberBuilt = chamber.build();
 
   /* Insulated body behind the ring. */
@@ -66,7 +76,8 @@ export function buildFurnace(light: boolean) {
     const z = -0.5 - i * 0.53;
     shell.push([2.13, z - 0.49, 0.008], [2.105, z - 0.482, 0.004], [2.105, z - 0.468, 0.004], [2.13, z - 0.46, 0.008]);
   }
-  shell.push([2.13, -0.48]);
+  // Across the front and back in: the insulation the chamber sits in. Only seen in the exploded view.
+  shell.push([2.13, -0.48], [1.27, -0.48, 0.02], [1.27, -3.5, 0.05], [0, -3.52]);
   body.add("cladding", turned(shell, round, false));
   for (const z of [-0.78, -1.84, -2.9]) {
     body.add("steel", turned([[2.12, z - 0.045], [2.148, z - 0.045, 0.008], [2.148, z + 0.045, 0.008], [2.12, z + 0.045]], round));
@@ -234,6 +245,62 @@ export function buildFurnace(light: boolean) {
 
   const trayBuilt = tray.build();
 
+  /* Gas analyser cabinet, from reference/hero/hero.jpg: white front, blue sides, window, buttons, open stand. */
+  const cabinet = new Assembly<Paint>(["rubber"]);
+  const { width: cw, height: ch, depth: cd, bottom } = CABINET;
+  const top = bottom + ch, face = cd / 2;
+  cabinet.add("blue", box(cw, ch, cd - 0.1, 0.03), [0, bottom + ch / 2, -0.05]);
+  // The door is built round its window, so the window is a real recess.
+  const [wx, wy, ww, wh] = CABINET.window;
+  const dw = cw - 0.05, low = bottom + 0.03, high = top - 0.03;
+  cabinet.add("white", box((dw - ww) / 2 + wx, high - low, 0.09, 0.014), [-dw / 2 + ((dw - ww) / 2 + wx) / 2, (low + high) / 2, face]);
+  cabinet.add("white", box((dw - ww) / 2 - wx, high - low, 0.09, 0.014), [dw / 2 - ((dw - ww) / 2 - wx) / 2, (low + high) / 2, face]);
+  cabinet.add("white", box(ww + 0.04, high - wy - wh / 2, 0.088, 0.014), [wx, (high + wy + wh / 2) / 2, face]);
+  cabinet.add("white", box(ww + 0.04, wy - wh / 2 - low, 0.088, 0.014), [wx, (low + wy - wh / 2) / 2, face]);
+  for (const s of [-1, 1]) {
+    cabinet.add("black", box(0.05, wh + 0.1, 0.05, 0.012), [wx + (s * (ww + 0.03)) / 2, wy, face + 0.04]);
+    cabinet.add("black", box(ww + 0.08, 0.05, 0.05, 0.012), [wx, wy + (s * (wh + 0.03)) / 2, face + 0.04]);
+    for (let i = 0; i < 4; i++) cabinet.add("machined", rod(0.018, 0.014, 12, 0.005), [wx + (s * (ww + 0.03)) / 2, wy + (i - 1.5) * 0.31, face + 0.06]);
+  }
+  // Bezels and small instruments behind the window. The screens themselves are in the picture drawn for the panel.
+  for (const [x, y, w, h] of CABINET.screens) {
+    for (const s of [-1, 1]) {
+      cabinet.add("black", box(0.045, h + 0.09, 0.05, 0.01), [wx + x + (s * (w + 0.045)) / 2, wy + y, face - 0.025]);
+      cabinet.add("black", box(w + 0.09, 0.045, 0.05, 0.01), [wx + x, wy + y + (s * (h + 0.045)) / 2, face - 0.025]);
+    }
+  }
+  for (const x of [-0.52, -0.36]) {
+    cabinet.add("machined", rod(0.05, 0.05, small * 2), [wx + x, wy + 0.08, face - 0.04]);
+    cabinet.add("steel", pipe([[wx + x, wy + 0.44, face - 0.01], [wx + x, wy + 0.1, face - 0.01]], 0.016, 0.02, 4, small));
+    cabinet.add("copper", hex(0.034, 0.05), [wx + x, wy + 0.24, face - 0.01], [-Math.PI / 2, 0, 0]);
+  }
+  // Lamps and push buttons under the window.
+  (["red", "blue", "yellow", "red", "yellow"] as const).forEach((color, i) => {
+    const x = wx - 0.52 + i * 0.26, y = wy - wh / 2 - 0.24;
+    cabinet.add("machined", rod(0.058, 0.03, small * 2, 0.008), [x, y, face + 0.045]);
+    cabinet.add(color, rod(0.042, 0.055, small * 2, 0.014), [x, y, face + 0.045]);
+  });
+  cabinet.add("yellow", box(0.2, 0.2, 0.02, 0.006), [wx, wy - wh / 2 - 0.62, face + 0.052]);
+  cabinet.add("red", rod(0.062, 0.05, small * 2, 0.01), [wx, wy - wh / 2 - 0.62, face + 0.06]);
+  cabinet.add("red", box(0.036, 0.15, 0.04, 0.01), [wx, wy - wh / 2 - 0.62, face + 0.12], [0, 0, -0.5]);
+  // Handle on the opening side, hinges on the other.
+  cabinet.add("black", box(0.07, 0.4, 0.05, 0.016), [-cw / 2 + 0.13, wy - wh / 2 - 0.35, face + 0.06]);
+  cabinet.add("black", box(0.05, 0.26, 0.04, 0.014), [-cw / 2 + 0.13, wy - wh / 2 - 0.4, face + 0.1]);
+  for (const y of [top - 0.5, bottom + 0.5]) cabinet.add("machined", rod(0.03, 0.2, small, 0.008), [cw / 2 - 0.01, y + 0.1, face + 0.03], [Math.PI / 2, 0, 0]);
+  for (const x of [-0.82, 0.82]) for (const z of [-0.5, 0.45]) {
+    cabinet.add("steel", rod(0.03, 0.06, small, 0.006), [x, top - 0.01, z], [-Math.PI / 2, 0, 0]);
+    cabinet.add("steel", new THREE.TorusGeometry(0.06, 0.018, 10, 24), [x, top + 0.1, z], [0, 0.5, 0]);
+  }
+  cabinet.add("darkSteel", box(cw + 0.02, 0.14, cd + 0.02, 0.014), [0, bottom - 0.07, 0]);
+  const foot = FLOOR + 0.04, legs = bottom - 0.14 - foot;
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    cabinet.add("white", box(0.12, legs, 0.12, 0.012), [x * (cw / 2 - 0.07), foot + legs / 2, z * (cd / 2 - 0.07)]);
+    cabinet.add("steel", box(0.24, 0.04, 0.24, 0.01), [x * (cw / 2 - 0.07), FLOOR + 0.02, z * (cd / 2 - 0.07)]);
+  }
+  for (const z of [-1, 1]) cabinet.add("white", box(cw - 0.2, 0.1, 0.08, 0.012), [0, bottom - 0.2, z * (cd / 2 - 0.07)]);
+  // The sign above the window.
+  cabinet.add("steel", box(1.5, 0.42, 0.02, 0.008), [wx, CABINET.sign, face + 0.05]);
+
   /* Gears: three across, three deep, stacked. Every one is a real solid. */
   const height = 0.27;
   const gears: { position: V3; turn: number }[] = [];
@@ -244,7 +311,7 @@ export function buildFurnace(light: boolean) {
 
   return {
     ring: ringBuilt, chamber: chamberBuilt, body: bodyBuilt, frame: frameBuilt, post: postBuilt, door: doorBuilt,
-    clamp: clamp.build(), wheel: wheel.build(), yoke: yoke.build(), tray: trayBuilt,
+    clamp: clamp.build(), wheel: wheel.build(), yoke: yoke.build(), tray: trayBuilt, cabinet: cabinet.build(),
     gears, gear: gear(light ? 20 : 24, 0.314, 0.11, height, light),
   };
 }

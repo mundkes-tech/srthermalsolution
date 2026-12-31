@@ -3,87 +3,100 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { startTransition, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
-import { assemble, Furnace, PIVOT, swing, type Kit, type Pose } from "./Furnace";
-import { HINGE } from "./parts";
+import { assemble, Furnace, type Kit } from "./Furnace";
+import { CABINET_SPOT, eased, framing, LABELS, rest, turnedBy, type Goal, type Pose } from "./pose";
 import { requestKit } from "./requestKit";
 
-export type Goal = {
-  yaw: number; pitch: number; door: number; load: number; sway: boolean; snap: boolean;
-  /** Still pictures are drawn with extra room round the edge: [across, down]. */
-  pad?: [number, number];
-  /** Written back: the width and height being framed. */
-  frame?: [number, number];
-};
-
 /** The soft studio light comes baked in the kit (see app/furnace/bake). These two add the crisp shadows. */
-function Lamps({ light }: { light: boolean }) {
+function Lamps({ light, pose }: { light: boolean; pose: RefObject<Pose> }) {
+  const rig = useRef<THREE.Group>(null);
+  const spot = useRef<THREE.SpotLight>(null);
+  const [target] = useState(() => new THREE.Object3D());
+  useFrame(({ size }) => {
+    // The light follows the camera to the cabinet and opens up for the exploded view.
+    const p = pose.current, e = eased(p.explode), c = eased(p.controls);
+    const frame = framing(p, 0, size.width / size.height);
+    rig.current!.position.set(frame.x * e + CABINET_SPOT[0] * 0.75 * c * (1 - e), 0, frame.z * e);
+    spot.current!.angle = 0.4 + 0.2 * e;
+  });
   return (
-    <>
+    <group ref={rig}>
       {/* A spotlight, not a sun: its soft edge shades the big flat faces from bright to dark. */}
       <spotLight
+        ref={spot} target={target}
         castShadow position={[4.2, 10.5, 12]} angle={0.4} penumbra={1} decay={0} intensity={3.1} color="#fffdf8"
         shadow-mapSize={light ? [1024, 1024] : [2048, 2048]} shadow-radius={light ? 2 : 4} shadow-normalBias={0.03} shadow-bias={-0.0003}
         shadow-camera-near={6} shadow-camera-far={30}
       />
+      <primitive object={target} />
       <directionalLight position={[-7, 3, 4]} intensity={0.5} color="#eef4ff" />
-    </>
+    </group>
   );
-}
-
-/** Frames what is really there: the body, the hinge, and the door wherever it has swung to. */
-function framing(yaw: number, door: number, load: number) {
-  const open = swing(door), cos = Math.cos(yaw), sin = Math.sin(yaw);
-  const reach = (l: number): [number, number] => [HINGE[0] + l * Math.cos(open), HINGE[2] - PIVOT + l * Math.sin(open)];
-  let left = Infinity, right = -Infinity;
-  for (const [x, z] of [[-3.35, 2], [2.32, 1.45], [2.15, -2.7], [-2.15, -2.7], reach(1.2), reach(4.7), [0, 1.45 + load * 2.75]]) {
-    const across = (x * cos + z * sin) * (1 + (z * cos - x * sin) / 20);
-    left = Math.min(left, across);
-    right = Math.max(right, across);
-  }
-  return { width: Math.max(7, right - left + 0.5), height: 7.5 + Math.min(1, open) * 0.5, middle: (left + right) / 2 };
 }
 
 const FOV = 24;
 const SPAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 2;
 
+type DirectorProps = { goal: RefObject<Goal>; pose: RefObject<Pose>; moving: boolean; labels?: RefObject<(HTMLElement | null)[]> };
+
 /** Moves the pose towards the goal and keeps the whole machine in frame at any canvas shape. */
-function Director({ goal, pose, moving }: { goal: RefObject<Goal>; pose: RefObject<Pose>; moving: boolean }) {
+function Director({ goal, pose, moving, labels }: DirectorProps) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
-  const view = useRef({ pitch: goal.current.pitch, sway: 0, pace: 0, drawn: "" });
+  const view = useRef({ pitch: goal.current.pitch, sway: 0, pace: 0, drawn: "", spot: new THREE.Vector3() });
 
   useFrame(({ size }, raw) => {
     const g = goal.current, p = pose.current, v = view.current;
     const dt = Math.min(raw, 0.05);
-    const follow = (a: number, b: number, speed: number) => (g.snap ? b : THREE.MathUtils.damp(a, b, speed, dt));
-    const towards = (a: number, b: number, seconds: number) => (g.snap ? b : a + Math.sign(b - a) * Math.min(Math.abs(b - a), dt / seconds));
+    const now = g.snap || g.jump;
+    const follow = (a: number, b: number, speed: number) => (now || Math.abs(a - b) < 1e-5 ? b : THREE.MathUtils.damp(a, b, speed, dt));
+    const towards = (a: number, b: number, seconds: number) =>
+      now ? b : g.scrub ? follow(a, b, 9) : a + Math.sign(b - a) * Math.min(Math.abs(b - a), dt / seconds);
     // A slow turn from side to side. It eases in from rest, so the first 3D frame is the still picture.
     if (g.sway && !g.snap && moving) {
       v.pace = Math.min(1, v.pace + dt / 2);
       v.sway += dt * 0.16;
       g.yaw += Math.cos(v.sway) * dt * 0.1 * v.pace * v.pace;
     }
-    p.yaw = follow(p.yaw, g.yaw, 5);
-    if (moving || g.snap) {
+    p.yaw = follow(p.yaw, g.yaw, g.scrub ? 9 : 5);
+    if (moving || now) {
       p.door = towards(p.door, g.door, 3.6);
       p.load = towards(p.load, g.load, 2.6);
+      p.controls = towards(p.controls, g.controls, 2);
+      p.explode = towards(p.explode, g.explode, 2);
     }
-    v.pitch = follow(v.pitch, g.pitch, 5);
+    p.spread = g.spread;
+    v.pitch = follow(v.pitch, g.pitch, g.scrub ? 9 : 5);
+    g.jump = false;
 
     // Shadows only change when the furnace does.
-    const now = `${p.yaw.toFixed(4)} ${p.door} ${p.load}`;
-    if (now !== v.drawn) { v.drawn = now; gl.shadowMap.needsUpdate = true; }
+    const drawn = `${p.yaw.toFixed(4)} ${p.door} ${p.load} ${p.controls} ${p.explode} ${size.width}`;
+    if (drawn !== v.drawn) { v.drawn = drawn; gl.shadowMap.needsUpdate = true; }
 
-    const { width, height, middle } = framing(p.yaw, p.door, p.load);
+    const { width, height, x, y, z } = framing(p, v.pitch, size.width / size.height);
     g.frame = [width, height];
     let distance = Math.max(height, width / (size.width / size.height)) / SPAN + 1.2;
+    let fov = FOV;
     if (g.pad) {
       distance = height / SPAN + 1.2;
-      camera.fov = THREE.MathUtils.radToDeg(Math.atan((SPAN / 2) * g.pad[1])) * 2;
-      camera.updateProjectionMatrix();
+      fov = THREE.MathUtils.radToDeg(Math.atan((SPAN / 2) * g.pad[1])) * 2;
     }
-    camera.position.set(middle, -0.6 + Math.sin(v.pitch) * distance, Math.cos(v.pitch) * distance);
-    camera.lookAt(middle, -0.6, 0);
+    if (fov !== camera.fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    camera.position.set(x, y + Math.sin(v.pitch) * distance, z + Math.cos(v.pitch) * distance);
+    camera.lookAt(x, y, z);
+
+    // Words on the page follow their part.
+    if (!p.explode || !(labels || g.pad)) return;
+    camera.updateMatrixWorld();
+    const e = eased(p.explode) * p.spread;
+    const spots = LABELS.map(({ at, moves }): [number, number] => {
+      v.spot.set(...turnedBy(p.yaw, [at[0], at[1], at[2] + moves * e])).project(camera);
+      return [(v.spot.x + 1) / 2, (1 - v.spot.y) / 2];
+    });
+    if (g.pad) g.spots = spots;
+    labels?.current.forEach((el, i) => {
+      if (el) el.style.transform = `translate(${(spots[i][0] * size.width).toFixed(1)}px, ${(spots[i][1] * size.height).toFixed(1)}px)`;
+    });
   });
   return null;
 }
@@ -148,10 +161,10 @@ function Pace({ onSlow }: { onSlow: () => void }) {
   return null;
 }
 
-type SceneProps = { goal: RefObject<Goal>; light: boolean; running: boolean; moving: boolean; onReady: () => void; onLost: () => void };
+type SceneProps = { labels?: RefObject<(HTMLElement | null)[]>; goal: RefObject<Goal>; light: boolean; running: boolean; moving: boolean; onReady: () => void; onLost: () => void };
 
-export default function Scene({ goal, light, running, moving, onReady, onLost }: SceneProps) {
-  const pose = useRef<Pose>({ yaw: goal.current.yaw, door: goal.current.snap ? goal.current.door : 0, load: 0 });
+export default function Scene({ labels, goal, light, running, moving, onReady, onLost }: SceneProps) {
+  const pose = useRef<Pose>({ ...rest, yaw: goal.current.yaw });
   const canvas = useRef<HTMLCanvasElement>(null);
   const [kit, setKit] = useState<Kit>();
   const [warm, setWarm] = useState(false);
@@ -180,6 +193,7 @@ export default function Scene({ goal, light, running, moving, onReady, onLost }:
       shadows={{ type: THREE.PCFShadowMap }}
       frameloop={warm && running ? "always" : "never"}
       dpr={dpr}
+      resize={{ scroll: false, debounce: 0 }}
       camera={{ fov: FOV, near: 1, far: 80, position: [0, 1, 18] }}
       gl={async (props) => {
         try {
@@ -194,8 +208,8 @@ export default function Scene({ goal, light, running, moving, onReady, onLost }:
       }}
       aria-hidden
     >
-      <Lamps light={light} />
-      <Director goal={goal} pose={pose} moving={moving} />
+      <Director goal={goal} pose={pose} moving={moving} labels={labels} />
+      <Lamps light={light} pose={pose} />
       {kit && <Studio kit={kit} />}
       {kit && <Furnace pose={pose} kit={kit} />}
       {kit && !warm && <Begin kit={kit} onWarm={() => { setWarm(true); onReady(); }} />}

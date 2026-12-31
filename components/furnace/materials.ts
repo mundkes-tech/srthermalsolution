@@ -43,6 +43,7 @@ export function buildMaterials(surfaces: Surfaces) {
     retort: metal("#7b7f84", 0.42, 0.9),
     tray: metal("#6a6d71", 0.46, 0.9),
     plate: metal("#ffffff", 0.45, 0.25),
+    white: plain("#e6e9eb", 0.42, 0, peel, 0.04),
   };
   const gears = metal("#c3c7cb", 0.3);
   return { all, gears, textures, dispose: () => { textures.forEach((t) => t.dispose()); Object.values(all).forEach((m) => m.dispose()); gears.dispose(); } };

@@ -1,4 +1,4 @@
-import { buildShades, buildSurfaces, drawNameplate } from "./surfaces";
+import { buildShades, buildSurfaces, drawCabinet, drawNameplate } from "./surfaces";
 
 /* Second worker: wakes the graphics driver, then prepares the paint grain, soft shadows, nameplate and studio light. No three.js in here. */
 
@@ -28,7 +28,7 @@ async function make() {
   file.catch(() => {});
   // The first 3D context wakes the graphics driver, which takes a quarter of a second. Better here than on the page.
   try { new OffscreenCanvas(1, 1).getContext("webgl2", { powerPreference: "high-performance" }); } catch { /* the page finds out for itself */ }
-  return { surfaces: buildSurfaces(), shades: buildShades(), plate: drawNameplate(), light: await file };
+  return { surfaces: buildSurfaces(), shades: buildShades(), plate: drawNameplate(), cabinet: drawCabinet(), light: await file };
 }
 export type LookData = Awaited<ReturnType<typeof make>>;
 
@@ -36,7 +36,7 @@ self.onmessage = async () => {
   try {
     const look = await make();
     const { peel, coarse, rough } = look.surfaces;
-    self.postMessage(look, { transfer: [look.light.data.buffer, peel.buffer, coarse.buffer, rough.buffer, look.plate] });
+    self.postMessage(look, { transfer: [look.light.data.buffer, peel.buffer, coarse.buffer, rough.buffer, look.plate, look.cabinet] });
   } catch (error) {
     self.postMessage({ error: String(error) });
   }

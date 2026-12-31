@@ -1,18 +1,11 @@
-import { Configurator } from "@/components/sections/Configurator";
-import { Contract } from "@/components/sections/Contract";
-import { Footer } from "@/components/sections/Footer";
-import { Furnaces } from "@/components/sections/Furnaces";
-import { Header } from "@/components/sections/Header";
-import { Hero } from "@/components/sections/Hero";
-import { Inside } from "@/components/sections/Inside";
-import { Parts } from "@/components/sections/Parts";
-import { People } from "@/components/sections/People";
-import { Process } from "@/components/sections/Process";
-import { Proof } from "@/components/sections/Proof";
-import { Quote } from "@/components/sections/Quote";
-import { MobileBar } from "@/components/ui/MobileBar";
-import { company, defaultLanguage, t } from "@/lib/content";
-import { getCountries } from "@/lib/countries";
+import { MachineProvider } from "@/components/furnace/Machine";
+import { Header } from "@/components/v3/Header";
+import { Hero } from "@/components/v3/Hero";
+import { MobileBar } from "@/components/v3/MobileBar";
+import { Proof } from "@/components/v3/Proof";
+import { Story } from "@/components/v3/Story";
+import { company, t } from "@/lib/content";
+import "@/components/v3/page.css";
 
 // Rebuilt daily so the year in the footer stays correct.
 export const revalidate = 86400;
@@ -38,26 +31,20 @@ const jsonLd = {
 
 export default function Home() {
   return (
-    <>
+    <div className="v3">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a href="#main" className="sr-only z-[60] bg-soft px-5 py-3 font-bold text-graphite focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         {t.ui.skip}
       </a>
       <Header />
       <main id="main">
-        <Hero />
-        <Proof />
-        <Furnaces />
-        <Inside />
-        <Configurator />
-        <Process />
-        <Contract />
-        <Parts />
-        <People />
-        <Quote countries={getCountries(defaultLanguage)} />
+        <MachineProvider>
+          <Hero />
+          <Proof />
+          <Story />
+        </MachineProvider>
       </main>
-      <Footer />
       <MobileBar />
-    </>
+    </div>
   );
 }

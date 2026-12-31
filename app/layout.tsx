@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { t } from "@/lib/content";
+import { designConcept } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   title: seo.title,
   description: seo.description,
   alternates: { canonical: "/" },
+  robots: designConcept ? { index: false, follow: false } : undefined,
   openGraph: {
     title: seo.title,
     description: seo.description,
@@ -27,12 +29,15 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#101316" };
+export const viewport: Viewport = { themeColor: "#0a2628" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={archivo.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased" style={{ "--strip": designConcept ? "2rem" : "0rem" } as React.CSSProperties}>
+        {designConcept && <p className="flex h-8 items-center justify-center bg-soft text-sm font-semibold text-graphite">{t.ui.concept}</p>}
+        {children}
+      </body>
     </html>
   );
 }
