@@ -5,7 +5,7 @@ import { QUOTE_EVENT } from "@/components/ui/QuoteLink";
 import { company, quoteProcesses, quoteProducts } from "@/lib/content";
 
 const field =
-  "mt-2 block min-h-13 w-full border-2 border-ink bg-white px-4 py-3 text-base text-ink placeholder:text-ink/60";
+  "mt-2 block min-h-13 w-full border-2 border-muted bg-soft px-4 py-3 text-base text-graphite";
 const label = "block font-semibold";
 
 export function Quote() {
@@ -46,7 +46,7 @@ export function Quote() {
   };
 
   return (
-    <section id="quote" className="on-light bg-yellow">
+    <section id="quote" className="on-light border-t border-steel bg-soft">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:px-12 lg:py-28">
         <div>
           <h2 className="display text-[2.35rem] sm:text-5xl lg:text-7xl">Get a quote</h2>
@@ -55,7 +55,7 @@ export function Quote() {
           </p>
           <p className="mt-8 text-lg">
             Prefer to talk?{" "}
-            <a href={company.phone.href} className="whitespace-nowrap font-bold underline decoration-2 underline-offset-4">
+            <a href={company.phone.href} className="whitespace-nowrap link">
               {company.phone.label}
             </a>
           </p>
@@ -99,7 +99,8 @@ export function Quote() {
           <div className="sm:col-span-2">
             <button
               type="submit"
-              className="min-h-14 w-full bg-ink px-8 text-lg font-bold text-white transition-colors hover:bg-blue sm:w-auto"
+              data-yellow-cta
+              className="btn btn-yellow min-h-14 w-full text-lg sm:w-auto"
             >
               Continue on WhatsApp
             </button>
@@ -107,7 +108,7 @@ export function Quote() {
               {link && (
                 <>
                   Your message is ready. If WhatsApp did not open,{" "}
-                  <a href={link} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
+                  <a href={link} target="_blank" rel="noopener noreferrer" className="link">
                     open it here
                   </a>
                   .

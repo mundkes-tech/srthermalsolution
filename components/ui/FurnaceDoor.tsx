@@ -84,7 +84,7 @@ export function FurnaceDoor() {
             className="absolute rounded-full mix-blend-soft-light"
             style={{
               left: "33.9%", top: "34.2%", width: "22.2%", aspectRatio: "1", opacity: light,
-              background: "radial-gradient(circle at 50% 35%, #fff 0%, rgb(255 255 255 / .75) 45%, transparent 72%)",
+              background: "rgb(255 255 255 / .6)",
             }}
           />
 
@@ -100,9 +100,7 @@ export function FurnaceDoor() {
                 style={{
                   left: "33.2%", top: "33.2%", width: "23.8%", aspectRatio: "1",
                   transform: `translateZ(${-0.2 * i}cqw)`,
-                  background: i === EDGE.length
-                    ? "linear-gradient(175deg, #2a2f36 0%, #14171b 45%, #0b0d10 100%)"
-                    : "linear-gradient(175deg, #7d858f 0%, #3b4149 40%, #1a1d21 100%)",
+                  background: i === EDGE.length ? "var(--color-graphite)" : "var(--color-muted)",
                 }}
               />
             ))}
@@ -117,14 +115,10 @@ export function FurnaceDoor() {
         </motion.div>
       </div>
 
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-night to-transparent lg:hidden"
-      />
       <button
         type="button"
         onClick={toggle}
-        className="absolute bottom-2 right-4 z-10 min-h-11 bg-night/85 px-4 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-ink lg:bottom-8 lg:right-12 lg:px-5 lg:text-base"
+        className="absolute bottom-2 right-4 z-10 min-h-11 bg-graphite px-4 text-sm font-semibold text-soft transition-colors hover:bg-soft hover:text-graphite lg:bottom-8 lg:right-12 lg:px-5 lg:text-base"
       >
         {isOpen ? "Close the door" : "Open the door"}
       </button>

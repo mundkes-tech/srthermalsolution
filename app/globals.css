@@ -1,16 +1,27 @@
 @import "tailwindcss";
 
+/* Colour tokens. This is the only place colours are defined.
+   soft      main background (about 55%), text on dark
+   graphite  hero, machine tour, footer (about 25%), text on light
+   steel     lines, borders, quiet panels (about 10%)
+   blue      links, selected states, contract nitriding section. Never on graphite.
+   yellow    the main "Get a quote" button and small highlights (about 4%). Text on it is graphite.
+   muted     secondary text, on light only */
 @theme inline {
   --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --color-yellow: #fdc502;
-  --color-yellow-deep: #e8b200;
-  --color-blue: #1b4185;
-  --color-ink: #0d0d0a;
-  --color-night: #030b16;
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-soft: #f6f7f8;
+  --color-graphite: #101316;
+  --color-steel: #c9ced3;
+  --color-blue: #17407f;
+  --color-yellow: #ffc20e;
+  --color-muted: #55606b;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
+body { background: var(--color-soft); color: var(--color-graphite); font-family: var(--font-sans); }
 
 .display {
   font-stretch: 125%;
@@ -22,7 +33,22 @@ body { background: #fff; color: var(--color-ink); font-family: var(--font-sans);
 
 :focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 3px; }
 .on-light :focus-visible, .on-light:focus-visible { outline-color: var(--color-blue); }
-.on-dark :focus-visible { outline-color: var(--color-yellow); }
+
+@layer components {
+/* Buttons. Only one .btn-yellow may be visible per screen: see useYellowInView. */
+.btn {
+  display: inline-flex; min-height: 3rem; align-items: center; justify-content: center;
+  padding-inline: 1.5rem; border: 2px solid currentColor; font-weight: 700;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.btn-outline:hover { background: var(--color-graphite); border-color: var(--color-graphite); color: var(--color-soft); }
+.btn-outline-dark { color: var(--color-soft); }
+.btn-outline-dark:hover { background: var(--color-soft); border-color: var(--color-soft); color: var(--color-graphite); }
+.btn-yellow { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-graphite); }
+.btn-yellow:hover { background: var(--color-soft); border-color: var(--color-graphite); }
+.link { color: var(--color-blue); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.link:hover { text-decoration-thickness: 4px; }
+}
 
 /* Hero furnace. All 3D distances use cqw so the door behaves the same at any size.
    The photos are 1100 x 801, so 1px in the photo is 0.0909cqw. */
@@ -42,18 +68,17 @@ body { background: #fff; color: var(--color-ink); font-family: var(--font-sans);
 
 @media (min-width: 1024px) {
   .furnace-stage {
-    --shift: 37%;
+    --shift: 38%;
     --w: calc(var(--hero-h) * 1.08 * 1100 / 801);
     width: var(--w);
     left: max(var(--shift),  calc(100% - var(--w)));
     top: auto;
     bottom: 0;
-    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / .06) 4%, rgb(0 0 0 / .3) 10%, rgb(0 0 0 / .75) 17%, #000 23%);
   }
 }
 
 @media (min-width: 1280px) {
-  .furnace-stage { --shift: 30%; }
+  .furnace-stage { --shift: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

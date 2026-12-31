@@ -10,11 +10,11 @@ export function Products() {
   const shown = products.filter((p) => filter === "all" || p.group === filter);
 
   return (
-    <section id="products" className="on-light bg-white">
-      <div className="on-dark bg-blue text-white">
-        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 pb-14 pt-20 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:px-12 lg:pb-20 lg:pt-28">
+    <section id="products" className="on-light border-t border-steel bg-soft">
+      <div>
+        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 pb-4 pt-20 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-16 lg:px-12 lg:pb-6 lg:pt-28">
           <h2 className="display text-[2.05rem] sm:text-5xl lg:text-7xl">{productsIntro.title}</h2>
-          <p className="max-w-md text-lg leading-relaxed text-white/90">{productsIntro.text}</p>
+          <p className="max-w-md text-lg leading-relaxed ">{productsIntro.text}</p>
         </div>
       </div>
 
@@ -27,7 +27,7 @@ export function Products() {
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={`min-h-11 px-4 font-semibold transition-colors lg:px-5 ${
-                filter === f.id ? "bg-ink text-white" : "bg-ink/7 hover:bg-yellow"
+                filter === f.id ? "bg-blue text-soft" : "border border-steel hover:border-blue hover:text-blue"
               }`}
             >
               {f.label}
@@ -57,8 +57,7 @@ function Tile({ product: p, shown }: { product: Product; shown: number }) {
 
   return (
     <li
-      style={{ backgroundColor: p.field }}
-      className={`flex ${
+      className={`flex border border-steel ${
         large
           ? "flex-col md:col-span-2 lg:row-span-2"
           : wide
@@ -76,13 +75,13 @@ function Tile({ product: p, shown }: { product: Product; shown: number }) {
           alt={`Drawing of a ${p.name}`}
           fill
           sizes={large ? "(min-width: 1024px) 660px, 100vw" : "(min-width: 768px) 400px, 100vw"}
-          className={p.cover ? "object-cover" : p.bottom ? "object-contain object-bottom" : `object-contain ${large ? "lg:px-10 lg:pt-8" : "p-2"}`}
+          className={p.cover ? "object-cover" : p.bottom ? "object-contain object-bottom mix-blend-multiply" : `object-contain mix-blend-multiply ${large ? "lg:px-10 lg:pt-8" : "p-2"}`}
         />
       </div>
       <div
         className={`flex flex-col items-start justify-between gap-5 p-4 md:p-5 lg:p-7 ${
           large ? "lg:flex-row lg:items-end" : "min-w-0 flex-1"
-        } ${p.cover ? "bg-[#ebe9eb]" : ""}`}
+        }`}
       >
         <h3
           className={`font-bold leading-[1.15] tracking-[-0.015em] [font-stretch:112%] ${
@@ -94,9 +93,7 @@ function Tile({ product: p, shown }: { product: Product; shown: number }) {
         <QuoteLink
           product={p.name}
           label={`Get a quote: ${p.name}`}
-          className={`flex min-h-12 shrink-0 items-center px-5 font-bold transition-colors ${
-            large ? "bg-yellow hover:bg-ink hover:text-white" : "bg-ink text-white hover:bg-yellow hover:text-ink"
-          }`}
+          className="btn btn-outline shrink-0"
         >
           Get a quote
         </QuoteLink>

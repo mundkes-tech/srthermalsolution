@@ -96,8 +96,6 @@ export type Product = {
   name: string;
   group: ProductGroup;
   image: string;
-  /** Background of the drawing, so the tile continues it without an edge. */
-  field: string;
   size: "large" | "wide" | "small";
   cover?: boolean;
   /** Drawing is cut at its lower edge, so it sits on the bottom of the tile. */
@@ -105,15 +103,15 @@ export type Product = {
 };
 
 export const products: Product[] = [
-  { name: "Horizontal gas nitriding furnace with retort", group: "nitriding", image: "horizontal-with-retort", field: "#ebe9eb", size: "large" },
-  { name: "Horizontal gas nitriding furnace without retort", group: "nitriding", image: "horizontal-without-retort", field: "#ebe9eb", size: "wide" },
-  { name: "Pit type gas nitriding furnace", group: "nitriding", image: "pit-gas-nitriding", field: "#ebe9eb", size: "wide" },
-  { name: "Pit type gas carburizing furnace", group: "hardening", image: "pit-carburizing-hardening", field: "#ebe9eb", size: "small" },
-  { name: "Pit type hardening furnace", group: "hardening", image: "pit-carburizing-hardening", field: "#ebe9eb", size: "small" },
-  { name: "Sealed quench furnace", group: "hardening", image: "sealed-quench", field: "#e0dddf", size: "wide", cover: true },
-  { name: "Tempering and preheating furnace", group: "tempering", image: "tempering-preheating", field: "#ebe9eb", size: "wide", bottom: true },
-  { name: "Box type furnace", group: "tempering", image: "box-type", field: "#b9bfca", size: "small", cover: true },
-  { name: "SQF line washing machine", group: "washing", image: "sqf-washing-machine", field: "#ebe9eb", size: "small" },
+  { name: "Horizontal gas nitriding furnace with retort", group: "nitriding", image: "horizontal-with-retort", size: "large" },
+  { name: "Horizontal gas nitriding furnace without retort", group: "nitriding", image: "horizontal-without-retort", size: "wide" },
+  { name: "Pit type gas nitriding furnace", group: "nitriding", image: "pit-gas-nitriding", size: "wide" },
+  { name: "Pit type gas carburizing furnace", group: "hardening", image: "pit-carburizing-hardening", size: "small" },
+  { name: "Pit type hardening furnace", group: "hardening", image: "pit-carburizing-hardening", size: "small" },
+  { name: "Sealed quench furnace", group: "hardening", image: "sealed-quench", size: "wide", cover: true },
+  { name: "Tempering and preheating furnace", group: "tempering", image: "tempering-preheating", size: "wide", bottom: true },
+  { name: "Box type furnace", group: "tempering", image: "box-type", size: "small", cover: true },
+  { name: "SQF line washing machine", group: "washing", image: "sqf-washing-machine", size: "small" },
 ];
 
 export const productsIntro = {

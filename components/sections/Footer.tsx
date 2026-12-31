@@ -3,14 +3,14 @@ import { QuoteLink } from "@/components/ui/QuoteLink";
 import { company, nav, products } from "@/lib/content";
 
 export function Footer() {
-  const link = "inline-block py-1.5 text-white/85 underline-offset-4 hover:text-white hover:underline";
+  const link = "inline-block py-1.5 text-soft underline-offset-4 hover:underline";
   return (
-    <footer id="contact" className="bg-ink text-white">
+    <footer id="contact" className="bg-graphite text-soft">
       <div className="mx-auto max-w-[1440px] px-5 pb-28 pt-16 lg:px-12 lg:pb-12 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_1.2fr_.7fr] lg:gap-16">
           <div>
-            <div className="mb-8 inline-block bg-white px-4 py-3">
-              <Image src="/images/logo-sr-thermal.png" alt={company.name} width={228} height={102} className="w-44" />
+            <div className="mb-8 inline-block bg-soft px-4 py-3">
+              <Image src="/images/logo-sr-thermal.png" alt={company.name} width={228} height={102} className="w-44 mix-blend-multiply" />
             </div>
             <h2 className="sr-only">Contact</h2>
             <address className="space-y-6 text-lg not-italic leading-relaxed">
@@ -62,7 +62,7 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <p className="mt-14 border-t border-white/25 pt-6 text-white/75">
+        <p className="mt-14 border-t border-muted pt-6 ">
           © {new Date().getFullYear()} {company.name}. All rights reserved.
         </p>
       </div>

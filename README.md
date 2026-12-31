@@ -18,6 +18,10 @@ npm run typecheck
 - `public/images/`: images used on the site
 - `reference/`: screenshots of the old site and the untouched hero photos
 
+## Colours
+
+All colours are tokens at the top of `app/globals.css`. Tailwind's own palette is switched off, so only these tokens work.
+
 ## Common changes
 
 - **Social links:** add `{ label, href }` entries to `company.social` in `lib/content.ts`. They appear in the footer.

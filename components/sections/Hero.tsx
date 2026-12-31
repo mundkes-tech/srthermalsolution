@@ -5,7 +5,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative scroll-mt-20 overflow-hidden bg-night text-white [--hero-h:clamp(600px,calc(100svh-4.5rem),880px)] lg:h-(--hero-h)"
+      className="relative scroll-mt-20 overflow-hidden bg-graphite text-soft [--hero-h:clamp(600px,calc(100svh-4.5rem),880px)] lg:h-(--hero-h)"
     >
       <FurnaceDoor />
       <div className="pointer-events-none relative mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 pb-24 pt-5 lg:px-12 lg:py-12">
@@ -13,13 +13,14 @@ export function Hero() {
           <h1 className="display text-[2.05rem] sm:text-5xl lg:text-[2.75rem] xl:text-[clamp(3.4rem,4.3vw,4rem)]">
             {hero.title}
           </h1>
-          <p className="mt-4 max-w-[29rem] text-base leading-relaxed text-white/85 lg:mt-6 lg:text-lg">
+          <p className="mt-4 max-w-[29rem] lg:max-w-[20rem] xl:max-w-[26rem] text-base leading-relaxed text-soft lg:mt-6 lg:text-lg">
             {hero.text}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2 lg:mt-9">
             <a
               href="#quote"
-              className="hidden min-h-14 items-center bg-yellow px-8 text-lg font-bold text-ink transition-colors hover:bg-white lg:flex"
+              data-yellow-cta
+              className="btn btn-yellow hidden min-h-14 text-lg lg:inline-flex"
             >
               Get a quote
             </a>

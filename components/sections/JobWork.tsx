@@ -4,7 +4,7 @@ import { jobWork } from "@/lib/content";
 
 export function JobWork() {
   return (
-    <section id="job-work" className="bg-blue text-white">
+    <section id="job-work" className="bg-blue text-soft">
       <div className="lg:grid lg:min-h-[46rem] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="relative aspect-[1237/959] lg:aspect-auto">
           <Image
@@ -17,15 +17,15 @@ export function JobWork() {
           />
         </div>
         <div className="flex flex-col justify-between gap-12 px-5 pb-16 pt-10 lg:px-12 lg:py-16">
-          <div className="self-start bg-white p-5">
-            <Image src="/images/partners/nitride-technology.png" alt="Nitride Technology" width={259} height={168} className="w-44 lg:w-52" />
+          <div className="self-start bg-soft p-5">
+            <Image src="/images/partners/nitride-technology.png" alt="Nitride Technology" width={259} height={168} className="w-44 mix-blend-multiply lg:w-52" />
           </div>
           <div>
             <h2 className="display text-[2.05rem] sm:text-5xl lg:text-[clamp(2.2rem,3.1vw,3.4rem)]">{jobWork.title}</h2>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">{jobWork.text}</p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed ">{jobWork.text}</p>
             <QuoteLink
               product={jobWork.product}
-              className="mt-8 inline-flex min-h-14 items-center bg-yellow px-7 text-lg font-bold text-ink transition-colors hover:bg-white"
+              className="btn btn-outline-dark mt-8 min-h-14 text-lg"
             >
               Get a job work quote
             </QuoteLink>

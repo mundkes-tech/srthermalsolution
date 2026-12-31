@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useYellowInView } from "@/components/ui/useYellowInView";
 import { company, nav } from "@/lib/content";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const quiet = useYellowInView(true);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="on-light sticky top-0 z-50 bg-white">
+    <header className="on-light sticky top-0 z-50 border-b border-steel bg-soft">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between pl-5 pr-3 lg:h-[4.5rem] lg:px-12">
         <a href="#top" aria-label={`${company.name}, back to top`} className="shrink-0">
           <Image
@@ -29,7 +31,7 @@ export function Header() {
             width={228}
             height={102}
             priority
-            className="h-[3.25rem] w-auto lg:h-[3.75rem]"
+            className="h-[3.25rem] w-auto mix-blend-multiply lg:h-[3.75rem]"
           />
         </a>
 
@@ -38,7 +40,7 @@ export function Header() {
             <a
               key={n.href}
               href={n.href}
-              className="border-b-2 border-transparent py-2 text-[0.95rem] font-medium transition-colors hover:border-yellow"
+              className="border-b-2 border-transparent py-2 text-[0.95rem] font-medium transition-colors hover:border-blue hover:text-blue"
             >
               {n.label}
             </a>
@@ -51,7 +53,7 @@ export function Header() {
           </a>
           <a
             href="#quote"
-            className="flex items-center self-stretch bg-yellow px-7 font-bold transition-colors hover:bg-yellow-deep"
+            className={`btn ${quiet ? "btn-outline" : "btn-yellow"}`}
           >
             Get a quote
           </a>
@@ -73,14 +75,14 @@ export function Header() {
         id="mobile-menu"
         aria-label="Mobile"
         hidden={!open}
-        className="absolute inset-x-0 top-full border-t border-ink/10 bg-white px-5 pb-6 pt-2 lg:hidden"
+        className="absolute inset-x-0 top-full border-t border-steel bg-soft px-5 pb-6 pt-2 lg:hidden"
       >
         {nav.map((n) => (
           <a
             key={n.href}
             href={n.href}
             onClick={() => setOpen(false)}
-            className="display block border-b border-ink/10 py-4 text-2xl"
+            className="display block border-b border-steel py-4 text-2xl"
           >
             {n.label}
           </a>

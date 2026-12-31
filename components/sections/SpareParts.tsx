@@ -32,14 +32,14 @@ export function SpareParts() {
   };
 
   const arrow =
-    "grid size-14 place-items-center bg-white text-ink transition-colors hover:bg-yellow disabled:bg-white/15 disabled:text-white/50";
+    "grid size-14 place-items-center border-2 border-graphite transition-colors hover:bg-graphite hover:text-soft disabled:border-steel disabled:bg-transparent disabled:text-steel";
 
   return (
-    <section id="spare-parts" className="overflow-hidden bg-ink py-20 text-white lg:py-28">
+    <section id="spare-parts" className="on-light overflow-hidden bg-soft py-20 lg:py-28">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 lg:flex-row lg:items-end lg:justify-between lg:px-12">
         <div>
           <h2 className="display max-w-4xl text-[2.05rem] sm:text-5xl lg:text-6xl">{parts.title}</h2>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/85">{parts.text}</p>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed ">{parts.text}</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <button type="button" className={arrow} disabled={ends.start} onClick={() => move(-1)} aria-label="Previous parts">
@@ -55,14 +55,14 @@ export function SpareParts() {
         ref={track}
         tabIndex={0}
         aria-label="Spare parts gallery"
-        className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 [scrollbar-color:#fdc502_transparent] [scrollbar-width:thin] lg:mt-14 lg:scroll-px-[max(3rem,calc((100vw-1440px)/2+3rem))] lg:px-[max(3rem,calc((100vw-1440px)/2+3rem))]"
+        className="mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-4 [scrollbar-color:var(--color-steel)_transparent] [scrollbar-width:thin] lg:mt-14 lg:scroll-px-[max(3rem,calc((100vw-1440px)/2+3rem))] lg:px-[max(3rem,calc((100vw-1440px)/2+3rem))]"
       >
         {parts.items.map((p) => {
           const photo = "photo" in p;
           return (
             <li
               key={p.name}
-              className={`flex shrink-0 snap-start flex-col bg-white text-ink ${p.w > 400 ? "w-[86vw] max-w-[34rem]" : "w-[72vw] max-w-[24rem]"}`}
+              className={`flex shrink-0 snap-start flex-col border border-steel ${p.w > 400 ? "w-[86vw] max-w-[34rem]" : "w-[72vw] max-w-[24rem]"}`}
             >
               <div className="relative h-72 lg:h-[23rem]">
                 <Image
@@ -70,7 +70,7 @@ export function SpareParts() {
                   alt={p.name}
                   fill
                   sizes="(min-width: 640px) 544px, 86vw"
-                  className={photo ? "object-cover" : "object-contain p-6"}
+                  className={photo ? "object-cover" : "object-contain p-6 mix-blend-multiply"}
                 />
               </div>
               <div className="flex flex-1 items-end justify-between gap-5 p-5">
@@ -78,7 +78,7 @@ export function SpareParts() {
                 <QuoteLink
                   product={p.name}
                   label={`Get a quote: ${p.name}`}
-                  className="on-light flex min-h-11 shrink-0 items-center font-semibold underline decoration-yellow decoration-[3px] underline-offset-[6px] hover:decoration-ink"
+                  className="link flex min-h-11 shrink-0 items-center"
                 >
                   Get a quote
                 </QuoteLink>
@@ -86,13 +86,13 @@ export function SpareParts() {
             </li>
           );
         })}
-        <li className="flex w-[72vw] max-w-[24rem] shrink-0 snap-start flex-col justify-between bg-yellow p-6 text-ink">
+        <li className="flex w-[72vw] max-w-[24rem] shrink-0 snap-start flex-col justify-between bg-steel p-6">
           <p className="display text-3xl">Need a different part?</p>
           <div>
             <p className="mb-6 text-lg leading-relaxed">Tell us the part and the furnace it goes on.</p>
             <QuoteLink
               product="Furnace spare parts"
-              className="on-light inline-flex min-h-12 items-center bg-ink px-6 font-bold text-white transition-colors hover:bg-white hover:text-ink"
+              className="btn btn-outline"
             >
               Ask for a part
             </QuoteLink>
