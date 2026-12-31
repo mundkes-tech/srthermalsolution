@@ -13,11 +13,13 @@ export class Assembly<M extends string> {
   private projected(material: M) { return !this.own.includes(material); }
 
   add(material: M, geometry: THREE.BufferGeometry, position: V3 = [0, 0, 0], rotation: V3 = [0, 0, 0]) {
+    // Move the shape while its corners are still shared: that is up to six times less work.
+    if (position.some(Boolean) || rotation.some(Boolean))
+      geometry.applyMatrix4(new THREE.Matrix4().compose(v(position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(1, 1, 1)));
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
     for (const name of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(name)) g.deleteAttribute(name);
     g.clearGroups();
     if (this.projected(material)) boxUv(g);
-    g.applyMatrix4(new THREE.Matrix4().compose(v(position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation)), new THREE.Vector3(1, 1, 1)));
     const list = this.pieces.get(material);
     if (list) list.push(g);
     else this.pieces.set(material, [g]);
@@ -76,8 +78,9 @@ export function turned(outline: [number, number, number?][], segments = 96, clos
     const a = p.clone().addScaledVector(toA, cut);
     const b = p.clone().addScaledVector(toB, cut);
     pts.push(a.clone().addScaledVector(toA, cut * 0.08));
-    for (let k = 0; k <= 4; k++) {
-      const t = k / 4;
+    const steps = cut < 0.025 ? 2 : 4; // Small edges are a pixel or two wide. Two steps already look round.
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
       pts.push(new THREE.Vector2(
         (1 - t) ** 2 * a.x + 2 * t * (1 - t) * p.x + t * t * b.x,
         (1 - t) ** 2 * a.y + 2 * t * (1 - t) * p.y + t * t * b.y,

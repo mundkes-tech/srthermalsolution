@@ -3,9 +3,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { buildMaterials, doorShade, groundShade, mouthShade, nameplate } from "./materials";
-import { buildFurnace, CLAMP_ANGLES, CLAMP_RADIUS, FLOOR, HINGE, type Paint } from "./parts";
+import { buildMaterials, mouthShade, plateTexture, shadeTexture } from "./materials";
+import { CLAMP_ANGLES, CLAMP_RADIUS, FLOOR, HINGE, type Paint } from "./parts";
 import type { Built } from "./shapes";
+import type { Packed } from "./model.worker";
+import type { KitData } from "./requestKit";
 
 /** Everything that moves. Anything may write to it; the furnace reads it on each frame. All 0 to 1 except yaw. */
 export type Pose = { yaw: number; door: number; load: number };
@@ -22,22 +24,62 @@ function Parts({ built, materials, shadow = true }: { built: Built<Paint>; mater
   ));
 }
 
-/** Everything the furnace is made of. Built once, in small steps. */
-export async function buildKit(light: boolean) {
-  const parts = await buildFurnace(light);
-  const paint = buildMaterials(light);
-  const art = { plate: nameplate(), shade: groundShade(), door: doorShade(), mouth: mouthShade() };
+/** Six faces, each with one sharp level and several blurred ones: what three.js would otherwise compute on every visit. */
+function studioLight({ size, levels, data }: KitData["light"]) {
+  let at = 0;
+  const faces = Array.from({ length: 6 }, () => ({
+    width: size, height: size,
+    mipmaps: Array.from({ length: levels }, (_, level) => {
+      const width = size >> level;
+      const start = at;
+      at += width * width * 4;
+      return { width, height: width, data: data.subarray(start, at) };
+    }),
+  }));
+  // The "compressed" class is the one that accepts finished levels. The pixels themselves are ordinary half floats.
+  const t = new THREE.CompressedCubeTexture(faces as never, THREE.RGBAFormat as never, THREE.HalfFloatType);
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.colorSpace = THREE.LinearSRGBColorSpace;
+  t.needsUpdate = true;
+  return Object.assign(t, { isPMREMTexture: true });
+}
+
+const unpack = (p: Packed) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(p.position, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(p.normal, 3));
+  g.setAttribute("uv", new THREE.BufferAttribute(p.uv, 2));
+  return g;
+};
+
+const pause = () => new Promise<void>((r) => setTimeout(r));
+
+/** Turns the worker's numbers into things the graphics chip can draw, a little at a time. */
+export async function assemble(data: KitData) {
+  const parts = {
+    ...(Object.fromEntries(Object.entries(data.parts).map(([k, list]) => [k, list.map((x) => ({ material: x.material, geometry: unpack(x) }))])) as Record<keyof KitData["parts"], Built<Paint>>),
+    gears: data.gears,
+    gear: unpack(data.gear),
+  };
+  await pause();
+  const paint = buildMaterials(data.surfaces);
+  const art = { plate: plateTexture(data.plate), shade: shadeTexture(data.shades.floor), door: shadeTexture(data.shades.door), mouth: mouthShade() };
+  await pause();
+  const light = studioLight(data.light);
+  const textures = [light, ...paint.textures, art.plate, art.shade, art.door];
   const dispose = () => {
     Object.values(parts).forEach((p) => {
       if (p instanceof THREE.BufferGeometry) p.dispose();
       else p.forEach((x) => "geometry" in x && x.geometry.dispose());
     });
     paint.dispose();
+    light.dispose();
     Object.values(art).forEach((a) => a.dispose());
   };
-  return { parts, paint, art, dispose };
+  return { parts, paint, art, light, textures, dispose };
 }
-export type Kit = Awaited<ReturnType<typeof buildKit>>;
+export type Kit = Awaited<ReturnType<typeof assemble>>;
 
 export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<Pose>; kit: Kit }) {
   const invalidate = useThree((s) => s.invalidate);

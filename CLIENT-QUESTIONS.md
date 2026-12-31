@@ -53,3 +53,15 @@ Nothing below is stated as fact on the website until it is confirmed. Until then
 28. The one-line descriptions of the three flagship furnaces, especially the wording about the retort.
 29. The machine tour calls the cabinets beside the furnace "Gas control" and the blue blower "Cooling". Is that correct?
 30. The hero photo was edited: loose hoses above the ring were removed, and the bracket behind the door arm was rebuilt. Is that acceptable until a new photo arrives?
+
+## 3D furnace model, please check
+The 3D furnace on the website was made from two photos. These parts are not visible in the photos, so we had to guess. The page labels it "Illustrative model". Photos, drawings or a simple correction for each would help.
+
+31. Body depth: how long is the body behind the yellow ring? The model shows it a little shorter than the ring is wide.
+32. Back: what does the back of the furnace look like? The model shows a plain rounded end with a dark ring round it, and nothing mounted on it.
+33. Body surface: the photo shows white insulation blocks behind the ring. The model shows smooth pale cladding with steel straps. Which should visitors see?
+34. Inner side of the door: is there a seal, a heat shield and fixing bolts? The model shows a flat steel shield with eight bolts and a seal round it.
+35. Door clamps: how do the four handwheels hold the door? In the model, each one is unscrewed and then swings outward, away from a slotted lug on the door.
+36. Door swing: does the door open to the left on the hinge post, and how far? The model opens it about 110 degrees.
+37. Inside: do the gears sit on a tray that slides out on rails? Is the chamber wall ribbed, as in the model?
+38. Not modelled yet: the blower, the control cabinets and the duct above the furnace. Which of these come with every furnace?

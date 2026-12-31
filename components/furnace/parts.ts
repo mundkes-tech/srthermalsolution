@@ -16,12 +16,9 @@ export const FLOOR = -3.46;
 const TAU = Math.PI * 2;
 const rad = (d: number) => (d * Math.PI) / 180;
 
-/** Hands the page back to the visitor between two assemblies, so nothing freezes while the model is made. */
-const breathe = () => new Promise<void>((r) => setTimeout(r));
-
-export async function buildFurnace(light: boolean) {
-  const round = light ? 72 : 144;
-  const small = light ? 14 : 28;
+export function buildFurnace(light: boolean) {
+  const round = light ? 64 : 96; // At hero size a facet of 96 is off by a sixth of a pixel.
+  const small = light ? 12 : 20;
 
   /* Yellow ring: three plates with real joints, a rolled rim and domed bolts. */
   const ring = new Assembly<Paint>(["rubber"]);
@@ -49,7 +46,6 @@ export async function buildFurnace(light: boolean) {
   ring.add("steel", rod(0.022, 0.34, small, 0.008), [1.62, -0.05, 0.13], [0, Math.PI / 2, -0.35]);
 
   const ringBuilt = ring.build();
-  await breathe();
 
   /* Chamber mouth and inside. */
   const chamber = new Assembly<Paint>(["rubber"]);
@@ -62,7 +58,6 @@ export async function buildFurnace(light: boolean) {
   for (const x of [-0.52, 0.52]) chamber.add("tray", box(0.09, 0.12, 3.1, 0.012), [x, -1.02, -1.62]);
 
   const chamberBuilt = chamber.build();
-  await breathe();
 
   /* Insulated body behind the ring. */
   const body = new Assembly<Paint>(["rubber"]);
@@ -80,7 +75,6 @@ export async function buildFurnace(light: boolean) {
   body.add("darkSteel", turned([[2.1, -3.76], [2.2, -3.76, 0.015], [2.2, -3.66, 0.015], [2.1, -3.66]], round));
 
   const bodyBuilt = body.build();
-  await breathe();
 
   /* Blue frame. */
   const frame = new Assembly<Paint>(["rubber"]);
@@ -111,7 +105,6 @@ export async function buildFurnace(light: boolean) {
   for (const side of [1, -1]) frame.add("blue", box(0.24, 0.32, 2.3, 0.024), [1.7 * side, -3.04, -1.75]);
 
   const frameBuilt = frame.build();
-  await breathe();
 
   /* Hinge post: fixed to the body. */
   const post = new Assembly<Paint>(["rubber"]);
@@ -127,7 +120,6 @@ export async function buildFurnace(light: boolean) {
   for (const [top, h] of [[1.2, 0.5], [-0.53, 0.46]]) post.add("blue", rod(0.165, h, small * 2, 0.018), [HINGE[0], top, HINGE[2]], [Math.PI / 2, 0, 0]);
 
   const postBuilt = post.build();
-  await breathe();
 
   /* Door, arm, pipes: everything here swings together round the hinge. */
   const door = new Assembly<Paint>(["rubber"]);
@@ -182,7 +174,6 @@ export async function buildFurnace(light: boolean) {
     door.add("blue", rod(0.13, 0.12, small * 2, 0.018), [0.08, y + 0.06, 0.92], [Math.PI / 2, 0, 0]);
   }
 
-  await breathe();
 
   // Copper pipes, clips, nuts and hoses.
   const front = 0.985;
@@ -215,7 +206,6 @@ export async function buildFurnace(light: boolean) {
   for (const [x, y] of [[-2.08, 0], [-0.48, 0], [-2.08, -0.38], [-0.48, -0.38]]) door.add("machined", rod(0.02, 0.018, 12, 0.006), [x, y, 0.94]);
 
   const doorBuilt = door.build();
-  await breathe();
 
   /* One clamp. It hangs on the ring, pointing out of the page, and swings clear when the door opens. */
   const clamp = new Assembly<Paint>(["rubber"]);
@@ -243,7 +233,6 @@ export async function buildFurnace(light: boolean) {
   for (const x of [-0.52, 0.52]) tray.add("tray", box(0.12, 0.19, depth, 0.014), [x, -0.865, mid]);
 
   const trayBuilt = tray.build();
-  await breathe();
 
   /* Gears: three across, three deep, stacked. Every one is a real solid. */
   const height = 0.27;
@@ -259,4 +248,4 @@ export async function buildFurnace(light: boolean) {
     gears, gear: gear(light ? 20 : 24, 0.314, 0.11, height, light),
   };
 }
-export type FurnaceParts = Awaited<ReturnType<typeof buildFurnace>>;
+export type FurnaceParts = ReturnType<typeof buildFurnace>;

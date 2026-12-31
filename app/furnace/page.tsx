@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FurnaceViewer } from "@/components/furnace/FurnaceViewer";
+import "@/components/v3/hero.css";
 
 // Review page for the 3D model on its own. It is removed once the new homepage is approved.
 export const metadata: Metadata = { title: "3D furnace review", robots: { index: false, follow: false } };
