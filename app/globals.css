@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-yellow: #fdc502;
+  --color-yellow-deep: #e8b200;
+  --color-blue: #1b4185;
+  --color-ink: #0d0d0a;
+  --color-night: #030b16;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); }
+
+.display {
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 3px; }
+.on-light :focus-visible, .on-light:focus-visible { outline-color: var(--color-blue); }
+.on-dark :focus-visible { outline-color: var(--color-yellow); }
+
+/* Hero furnace. All 3D distances use cqw so the door behaves the same at any size.
+   The photos are 1100 x 801, so 1px in the photo is 0.0909cqw. */
+.furnace-stage {
+  position: absolute;
+  aspect-ratio: 1100 / 801;
+  container-type: inline-size;
+  width: 185%;
+  left: -36%;
+  top: -7%;
+}
+.furnace-view { position: absolute; inset: 0; perspective: 136.4cqw; }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .furnace-stage { width: 112%; left: -4%; top: -11%; }
+}
+
+@media (min-width: 1024px) {
+  .furnace-stage {
+    --shift: 37%;
+    --w: calc(var(--hero-h) * 1.08 * 1100 / 801);
+    width: var(--w);
+    left: max(var(--shift),  calc(100% - var(--w)));
+    top: auto;
+    bottom: 0;
+    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / .06) 4%, rgb(0 0 0 / .3) 10%, rgb(0 0 0 / .75) 17%, #000 23%);
+  }
+}
+
+@media (min-width: 1280px) {
+  .furnace-stage { --shift: 30%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
