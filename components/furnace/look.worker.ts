@@ -2,7 +2,7 @@ import { buildShades, buildSurfaces, drawCabinet, drawNameplate } from "./surfac
 
 /* Second worker: wakes the graphics driver, then prepares the paint grain, soft shadows, nameplate and studio light. No three.js in here. */
 
-/** The studio light, already blurred for every roughness. Written by app/furnace/bake. */
+/** The studio light, already blurred for every roughness. Written by app/furnace/bake, see commit 680df6e. */
 async function readLight() {
   const file = await fetch("/models/studio-light.bin");
   if (!file.ok || !file.body) throw new Error("studio light missing");

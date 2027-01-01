@@ -1,13 +1,6 @@
 @import "tailwindcss";
 
-/* Colour tokens. This is the only place colours are defined.
-   soft      main background (about 55%), text on dark
-   graphite  hero, machine tour, footer (about 25%), text on light
-   graphite-lift  only behind the hero furnace, so the black door keeps its shape
-   steel     lines, borders, quiet panels (about 10%)
-   blue      links, selected states, contract nitriding section. Never on graphite.
-   yellow    the main "Get a quote" button and small highlights (about 4%). Text on it is graphite.
-   muted     secondary text, on light only */
+/* The page colours are in components/v3/page.css. These few are for the concept strip and the skip link. */
 @theme inline {
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --color-*: initial;
@@ -15,80 +8,10 @@
   --color-current: currentColor;
   --color-soft: #f6f7f8;
   --color-graphite: #101316;
-  --color-graphite-lift: #232a30;
-  --color-steel: #c9ced3;
-  --color-blue: #17407f;
-  --color-yellow: #ffc20e;
-  --color-muted: #55606b;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-body { background: var(--color-soft); color: var(--color-graphite); font-family: var(--font-sans); }
-
-.display {
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 3px; }
-.on-light :focus-visible, .on-light:focus-visible { outline-color: var(--color-blue); }
-
-@layer components {
-/* Buttons. Only one .btn-yellow may be visible per screen: see useYellowInView. */
-.btn {
-  display: inline-flex; min-height: 3rem; align-items: center; justify-content: center;
-  padding-inline: 1.5rem; border: 2px solid currentColor; font-weight: 700;
-  transition: background-color .2s, color .2s, border-color .2s;
-}
-.btn-outline:hover { background: var(--color-graphite); border-color: var(--color-graphite); color: var(--color-soft); }
-.btn-outline-dark { color: var(--color-soft); }
-.btn-outline-dark:hover { background: var(--color-soft); border-color: var(--color-soft); color: var(--color-graphite); }
-.btn-yellow { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-graphite); }
-.btn-yellow:hover { background: var(--color-soft); border-color: var(--color-graphite); }
-.link { color: var(--color-blue); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.link:hover { text-decoration-thickness: 4px; }
-}
-
-/* Hero. The furnace, hinge included, covers x 150-717 and y 165-634 of a 1100 x 801 photo.
-   All 3D distances use cqw so the door behaves the same at any size. */
-.hero {
-  display: grid;
-  grid-template: "first" auto "second" auto "machine" 1fr "toggle" auto "cta" auto / 1fr;
-  min-height: calc(100svh - 4rem - 3.5rem);
-  padding: 1.75rem 1.25rem 1.75rem;
-  overflow: hidden;
-}
-.hero-first { grid-area: first; }
-.hero-second { grid-area: second; }
-.hero-first, .hero-second { font-size: clamp(2rem, 9.4vw, 3.5rem); }
-.hero-cta { grid-area: cta; }
-.hero-toggle { grid-area: toggle; justify-self: center; margin-bottom: .75rem; }
-.hero-machine { grid-area: machine; position: relative; --w: min(182vw, 1100px); min-height: calc(var(--w) * .47); }
-.furnace-stage {
-  position: absolute; left: 50%; top: 50%;
-  width: var(--w); aspect-ratio: 1100 / 801;
-  transform: translate(-39.4%, -49.8%);
-  container-type: inline-size;
-}
-.furnace-view { position: absolute; inset: 0; perspective: 136.4cqw; }
-
-@media (min-width: 1024px) {
-  .hero {
-    --h: clamp(560px, calc(100svh - 4.5rem), 940px);
-    --type: clamp(2.6rem, min(3.9vw, calc(var(--h) * .075)), 4.6rem);
-    --edge: max(3rem, calc((100vw - 1680px) / 2 + 3rem));
-    position: relative; display: block; height: var(--h); min-height: 0; padding: 0;
-  }
-  .hero-first, .hero-second { position: absolute; z-index: 1; font-size: var(--type); }
-  .hero-first { left: var(--edge); top: 3rem; }
-  .hero-second { right: var(--edge); bottom: 3rem; text-align: right; }
-  .hero-cta { position: absolute; right: var(--edge); top: 3rem; }
-  .hero-toggle { position: absolute; left: var(--edge); bottom: 2.4rem; margin: 0; }
-  .hero-machine { position: absolute; inset: 0; --w: min(calc(var(--h) * 1.62), 96vw, 1400px); }
-}
+body { background: #fff; color: #0a2628; font-family: var(--font-sans); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

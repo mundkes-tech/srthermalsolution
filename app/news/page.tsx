@@ -23,7 +23,7 @@ export default function NewsPage() {
       <main id="main" className="v3-news">
         <h1 className="v3-big">{n.title}</h1>
         <article>
-          <Image src="/images/news/met-hts-2026.png" alt={n.posterAlt} width={445} height={285} />
+          <Image src="/images/news/met-hts-2026.png" alt={n.posterAlt} width={445} height={285} loading="eager" />
           <div>
             <h2>{n.featured.title}</h2>
             <p>{n.featured.text}</p>

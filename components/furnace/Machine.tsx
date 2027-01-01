@@ -50,7 +50,7 @@ type Machine = {
 const Context = createContext<Machine | null>(null);
 export const useMachine = () => useContext(Context)!;
 
-export function MachineProvider({ start, children }: { start?: Partial<Goal>; children: ReactNode }) {
+export function MachineProvider({ children }: { children: ReactNode }) {
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
   const [mode, setMode] = useState<"waiting" | "small" | "full" | "still">("waiting");
   // Loaded by hand: a lazy component would hold the scene back behind a loading state it does not need.
@@ -62,7 +62,7 @@ export function MachineProvider({ start, children }: { start?: Partial<Goal>; ch
   const [place, setPlace] = useState<Place>("hero");
   const [arrived, setArrived] = useState<Place | null>(null);
   const [host, setHost] = useState<HTMLDivElement>();
-  const [goals] = useState<Record<Place, Goal>>(() => ({ hero: { ...rest, ...HERO, sway: true, ...start }, story: { ...rest, scrub: true } }));
+  const [goals] = useState<Record<Place, Goal>>(() => ({ hero: { ...rest, ...HERO, sway: true }, story: { ...rest, scrub: true } }));
   const goal = useRef<Goal>(goals.hero);
   const labels = useRef<(HTMLElement | null)[]>([]);
   const [slot] = useState(() => {

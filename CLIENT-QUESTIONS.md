@@ -79,3 +79,9 @@ The 3D furnace on the website was made from two photos. These parts are not visi
 44. Spare parts: the homepage shows control valves, pressure gauges, air oil coolers, thyristors and fans. Are these the parts customers ask for most?
 45. Furnace drawings: the three large drawings on the homepage are 860 pixels wide on your website. Do you have larger files or the original CAD views? The drawings of the sealed quench and tempering furnaces are only about 350 pixels wide and cut off at the top.
 46. Contract nitriding: the photo is the one your website uses for job work. Was it taken at Nitride Technology or in your own workshop?
+
+## People and footer, please check
+
+47. Portrait: the homepage shows the photo of Rambhau Tarase from your About page, 719 pixels wide. Is it all right to use it here? A larger original would look sharper.
+48. Social profiles: the footer links to the LinkedIn, YouTube, Facebook, Instagram and X pages from your current website. Are all five active?
+49. Your website writes both "Priya Tarase" and "Priyanka Tarase". Which name should the contact details show?

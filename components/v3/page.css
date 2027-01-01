@@ -228,6 +228,8 @@
 .v3-sizes fieldset > div { display: flex; gap: .5rem; margin-top: .4rem; }
 .v3-sizes fieldset > div > span { flex: 1; }
 .v3-sizes input { width: 100%; min-height: 3.1rem; padding-inline: .8rem; background: #fff; border: 1px solid #5d7472; font-size: 1.05rem; }
+.v3-sizes input { appearance: textfield; }
+.v3-sizes input::-webkit-inner-spin-button { appearance: none; }
 .v3-sizes input::placeholder { color: #55686a; opacity: 1; }
 .v3-units { display: flex; }
 .v3-units button { white-space: nowrap; min-height: 2.9rem; padding-inline: 1.1rem; border: 1px solid #5d7472; font-weight: 650; }

@@ -8,7 +8,7 @@ import { assemble, Furnace, type Kit } from "./Furnace";
 import { CABINET_SPOT, eased, framing, LABELS, rest, turnedBy, type Goal, type Pose } from "./pose";
 import { requestKit } from "./requestKit";
 
-/** The soft studio light comes baked in the kit (see app/furnace/bake). These two add the crisp shadows. */
+/** The soft studio light comes baked in the kit (made with the tool in app/furnace/bake, see commit 680df6e). These two add the crisp shadows. */
 function Lamps({ light, pose }: { light: boolean; pose: RefObject<Pose> }) {
   const rig = useRef<THREE.Group>(null);
   const spot = useRef<THREE.SpotLight>(null);
