@@ -186,6 +186,7 @@ export const en = {
     role: "CEO",
     text: "More than 19 years in heat treatment furnaces.",
     action: "Call Rambhau Tarase",
+    alt: "Portrait of Rambhau Tarase, CEO of S.R. Thermal Solution",
   },
   quote: {
     title: "Tell us what you need",
