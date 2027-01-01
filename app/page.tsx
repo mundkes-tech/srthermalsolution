@@ -1,6 +1,7 @@
 import { MachineProvider } from "@/components/furnace/Machine";
 import { Header } from "@/components/v3/Header";
 import { Hero } from "@/components/v3/Hero";
+import { Load } from "@/components/v3/Load";
 import { MobileBar } from "@/components/v3/MobileBar";
 import { Quote } from "@/components/sections/Quote";
 import { Clients } from "@/components/v3/Clients";
@@ -47,6 +48,7 @@ export default function Home() {
           <Story />
         </MachineProvider>
         <Furnaces />
+        <Load />
         {/* The form from version 2 stands in until section 10 is built, so the quote links already work. */}
         <Quote countries={getCountries(defaultLanguage)} />
       </main>

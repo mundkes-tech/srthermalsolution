@@ -108,6 +108,9 @@ export const en = {
     title: "Built for your load",
     horizontal: "Horizontal gas nitriding furnace, with or without retort",
     text: "Tell us about your parts. We suggest a furnace type to start from.",
+    /* The sentence the visitor completes: need [process] for [part shape]. */
+    need: "We need",
+    for: "for",
     part: "Part shape",
     parts: [
       { id: "long", label: "Long shafts and rods" },
@@ -135,7 +138,7 @@ export const en = {
     waiting: "Choose a part shape and a process to see a suggestion.",
     result: "Start from",
     note: "First suggestion. An engineer will confirm.",
-    passed: "Load and size go to our engineer with your request.",
+    passed: "Load and size go into the quote.",
     action: "Use this in my quote",
   },
   process: {
