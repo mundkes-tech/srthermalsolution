@@ -67,3 +67,7 @@ The 3D furnace on the website was made from two photos. These parts are not visi
 38. Not modelled yet: the blower, the other control cabinets and the duct above the furnace. Which of these come with every furnace?
 39. Gas analyser cabinet: the model follows the workshop photo (white front, blue sides, window, five buttons, main switch, open stand). Is it supplied with every furnace? The screens show simple lines and no readings, and the other brand name on the real cabinet is left out. Is that right?
 40. Machine story: it shows the door, front ring with handwheels, gears on a tray, chamber, insulated body and steel frame as separate parts. Is this how the furnace is really built? Are these the right names?
+
+## Homepage top, please check
+
+41. Closed. "24/7 Service Support" is on the client's About page: https://srthermalsolution.com/pit-type-tempering-furnace-manufacturer-in-india/

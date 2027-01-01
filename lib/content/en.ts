@@ -18,14 +18,21 @@ export const en = {
   },
   nav: [
     { label: "Furnaces", href: "/#furnaces" },
-    { label: "Inside the machine", href: "/#inside" },
-    { label: "How we work", href: "/#process" },
     { label: "Contract nitriding", href: "/#contract-nitriding" },
+    { label: "Spare parts", href: "/#spare-parts" },
+    { label: "How we work", href: "/#process" },
     { label: "Contact", href: "/#contact" },
   ],
   hero: {
     first: ["Nitriding", "furnaces"],
     second: ["built in India", "for the world."],
+    text: "Horizontal and pit type furnaces, designed and manufactured in Pune.",
+    facts: ["ISO 9001:2015", "Since 2017", "24/7 service support"],
+    model: "Illustrative model.",
+    drag: "Drag to turn.",
+    keys: "Furnace model. Use the left and right arrow keys to turn it.",
+    pause: "Pause the movement",
+    play: "Start the movement",
     alt: "Front of a gas nitriding furnace: yellow steel ring, blue hinge post, and finished steel parts loaded in the round chamber",
   },
   proof: {
@@ -34,7 +41,6 @@ export const en = {
     isoText: "Certified company",
     since: "Since 2017",
     sinceText: "Building furnaces in Pune, India",
-    sinceLine: "Building furnaces in Pune, India, since",
     clients: "Our clients",
   },
   furnaces: {

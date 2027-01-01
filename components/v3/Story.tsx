@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useMachine } from "@/components/furnace/Machine";
-import type { Goal } from "@/components/furnace/pose";
+import { FRONT, type Goal } from "@/components/furnace/pose";
 import { canvasClass, frameClass, Still } from "@/components/furnace/Still";
 import controls from "@/components/furnace/stills/chapter-controls.webp";
 import door from "@/components/furnace/stills/chapter-door.webp";
@@ -29,16 +29,17 @@ function pose(at: number, tall: boolean): Partial<Goal> {
     controls: controls * (1 - part(parts, 0, 0.7)),
     explode: part(parts, 0.2, 1),
     spread: tall ? 0.95 : 1,
-    yaw: blend([-0.42, -0.3, -0.66, tall ? -0.5 : -1.05, tall ? -0.55 : -1.08]),
+    yaw: blend([FRONT, -0.3, -0.66, tall ? -0.5 : -1.05, tall ? -0.55 : -1.08]),
     pitch: blend([0.1, 0.1, 0.2, 0.05, tall ? 0.6 : 0.17]),
   };
 }
 
 export function Story() {
-  const { still, live, goals, labels, slot } = useMachine();
+  const { still, down, spare, live, goals, labels, slot } = useMachine();
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [apart, setApart] = useState(false);
+  const [loaded, setLoaded] = useState<number[]>([]);
 
   useEffect(() => {
     if (still) return;
@@ -90,7 +91,14 @@ export function Story() {
           <a href="#after-story" className="v3-skip">{s.skip}</a>
           <div className="v3-machine">
             <div className={frameClass}>
-              <Still name="closed" alt={s.chapterAlts[0]} visible={live !== "story"} />
+              <Still name="closed" reserve={spare} alt={s.chapterAlts[0]} visible={live !== "story" && !(down && loaded.includes(active))} />
+              {/* In reserve: if the 3D stops, the picture of this chapter takes its place. */}
+              {spare && STILLS.map((src, i) => (
+                <Image
+                  key={i} src={src} alt="" decoding="sync" quality={90} sizes="100vw" onLoad={() => setLoaded((l) => (l.includes(i) ? l : [...l, i]))}
+                  className={`absolute inset-0 h-full w-full object-contain mix-blend-plus-lighter ${down && i === active ? "" : "opacity-0 transition-opacity duration-500 ease-linear"}`}
+                />
+              ))}
               <div ref={slot.story} aria-hidden className={canvasClass(live === "story")} />
             </div>
             <ul aria-label={s.chapters[COUNT - 1].name} className="v3-labels" data-on={apart && live === "story"}>

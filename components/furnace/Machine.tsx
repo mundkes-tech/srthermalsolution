@@ -2,7 +2,7 @@
 
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { rest, type Goal } from "./pose";
+import { FRONT, FRONT_OPEN, HERO, rest, type Goal } from "./pose";
 import { requestKit } from "./requestKit";
 import { loadScene } from "./start";
 
@@ -31,6 +31,12 @@ type Machine = {
   /** Still pictures only: the visitor asked for less motion, or this device has no 3D. */
   still: boolean;
   reduced: boolean;
+  /** The 3D was running and has stopped, for example because memory ran out. Still pictures stand in for it. */
+  down: boolean;
+  /** The 3D will not come back on this visit. */
+  gone: boolean;
+  /** The other still pictures may be fetched now, so they are ready if the 3D stops. */
+  spare: boolean;
   /** For tests and styling: waiting, small, full, still or live. */
   mode: string;
   /** The place that shows the 3D furnace right now, once it is ready. */
@@ -56,7 +62,7 @@ export function MachineProvider({ start, children }: { start?: Partial<Goal>; ch
   const [place, setPlace] = useState<Place>("hero");
   const [arrived, setArrived] = useState<Place | null>(null);
   const [host, setHost] = useState<HTMLDivElement>();
-  const [goals] = useState<Record<Place, Goal>>(() => ({ hero: { ...rest, sway: true, ...start }, story: { ...rest, scrub: true } }));
+  const [goals] = useState<Record<Place, Goal>>(() => ({ hero: { ...rest, ...HERO, sway: true, ...start }, story: { ...rest, scrub: true } }));
   const goal = useRef<Goal>(goals.hero);
   const labels = useRef<(HTMLElement | null)[]>([]);
   const [slot] = useState(() => {
@@ -118,21 +124,48 @@ export function MachineProvider({ start, children }: { start?: Partial<Goal>; ch
     return () => cancelAnimationFrame(id);
   }, [host, target, place, goals]);
 
-  const fail = useCallback(() => { setMode("still"); setReady(false); setShown(false); }, []);
-  const onReady = useCallback(() => { setReady(true); setTimeout(() => setShown(true), 550); }, []);
+  /*
+   * If the 3D stops, the still picture takes its place in the same moment and the 3D is started again once.
+   * Before the first 3D picture there is nothing to replace: the page simply keeps its still pictures.
+   */
+  const [run, setRun] = useState(0); // 0 first start, 1 second start, 2 no more.
+  const [down, setDown] = useState(false);
+  const [spare, setSpare] = useState(false);
+  const once = useRef(false); // The 3D has been on screen.
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = useCallback((what: () => void, ms: number) => { timers.current.push(setTimeout(what, ms)); }, []);
+  const stop = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
+  useEffect(() => stop, [stop]);
+
+  const fail = useCallback(() => {
+    if (!once.current) return setMode("still");
+    stop();
+    setReady(false); setShown(false); setDown(true);
+    // The still pictures are drawn from the front, so the 3D comes back at that angle too.
+    const g = goals.hero;
+    Object.assign(g, { yaw: g.door ? FRONT_OPEN : FRONT, pitch: rest.pitch });
+    if (run) return setRun(2);
+    later(() => { goal.current.jump = true; setRun(1); }, 2500); // Gives the device time to free its memory.
+  }, [goals, run, later, stop]);
+  const onReady = useCallback(() => {
+    once.current = true;
+    setReady(true); setDown(false);
+    later(() => setShown(true), 550);
+    later(() => setSpare(true), 1200);
+  }, [later]);
 
   const still = reduced || mode === "still";
   const live = !still && ready ? arrived : null;
   const machine = useMemo<Machine>(
-    () => ({ still, reduced, mode: ready && !still ? "live" : mode, live, goals, labels, slot }),
-    [still, reduced, ready, mode, live, goals, slot],
+    () => ({ still, reduced, down, gone: still || run === 2, spare: spare || still, mode: ready && !still ? "live" : down ? "down" : mode, live, goals, labels, slot }),
+    [still, reduced, down, run, spare, ready, mode, live, goals, slot],
   );
 
   return (
     <Context value={machine}>
       {children}
-      {!still && host && Scene && createPortal(
-        <Guard onError={fail}>
+      {!still && run < 2 && host && Scene && createPortal(
+        <Guard key={run} onError={fail}>
           <Scene goal={goal} labels={labels} light={mode === "small"} running={!!seen[place]} moving={shown} onReady={onReady} onLost={fail} />
         </Guard>,
         host,

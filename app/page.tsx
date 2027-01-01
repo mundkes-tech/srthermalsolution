@@ -2,7 +2,7 @@ import { MachineProvider } from "@/components/furnace/Machine";
 import { Header } from "@/components/v3/Header";
 import { Hero } from "@/components/v3/Hero";
 import { MobileBar } from "@/components/v3/MobileBar";
-import { Proof } from "@/components/v3/Proof";
+import { Clients } from "@/components/v3/Clients";
 import { Story } from "@/components/v3/Story";
 import { company, t } from "@/lib/content";
 import "@/components/v3/page.css";
@@ -40,7 +40,7 @@ export default function Home() {
       <main id="main">
         <MachineProvider>
           <Hero />
-          <Proof />
+          <Clients />
           <Story />
         </MachineProvider>
       </main>

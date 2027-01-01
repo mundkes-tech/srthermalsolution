@@ -9,11 +9,15 @@ export type Pose = {
   controls: number;
   /** How far the furnace has come apart, and how wide that is. Narrow screens use a smaller spread. */
   explode: number; spread: number;
+  /** How far the door swings when it is fully open, in radians. */
+  wide: number;
+  /** Keeps the furnace the same size when the door opens. The hero uses this. */
+  steady?: boolean;
 };
 
 export type Goal = Pose & {
   pitch: number;
-  /** Slow turn from side to side. */
+  /** Slow turn a few degrees to either side of yaw. */
   sway?: boolean;
   /** Always go straight to the goal, for still pictures. */
   snap?: boolean;
@@ -28,13 +32,19 @@ export type Goal = Pose & {
   spots?: [number, number][];
 };
 
-export const rest: Goal = { yaw: -0.42, pitch: 0.1, door: 0, load: 0, controls: 0, explode: 0, spread: 1 };
+/** Where the furnace starts: 32 degrees from straight ahead. The still picture is drawn at this angle too. */
+export const FRONT = -0.56;
+/** Nearly straight ahead with the door open, so the gears are seen and the door does not need much width. */
+export const FRONT_OPEN = -0.09;
+export const rest: Goal = { yaw: FRONT, pitch: 0.1, door: 0, load: 0, controls: 0, explode: 0, spread: 1, wide: 1.95 };
+/** In the hero the door opens about 70 degrees: enough to show the gears, and it comes towards the visitor. */
+export const HERO = { wide: 1.22, steady: true };
 
 export const PIVOT = -1.45; // The furnace turns about the middle of its body, not its front face.
 export const eased = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * c * (c * (c * 6 - 15) + 10); };
 
 /** How far the door has swung, in radians. It waits until the handwheels are clear. */
-export const swing = (door: number) => eased((door - 0.26) / 0.74) * 1.95;
+export const swing = (door: number, wide: number) => eased((door - 0.26) / 0.74) * wide;
 
 /** Exploded view: how far each group slides forward. The body and frame stay. */
 export const APART = { chamber: 3.6, load: 6.7, ring: 8.5, door: 11 };
@@ -62,8 +72,8 @@ export const turnedBy = (yaw: number, [x, y, z]: P3): P3 => {
 };
 
 /** Frames the furnace as it stands: the body, the hinge, and the door wherever it has swung to. */
-function whole({ yaw, door, load }: Pose): Frame {
-  const open = swing(door);
+function whole({ yaw, door, load, wide }: Pose): Frame {
+  const open = swing(door, wide);
   const reach = (l: number): P3 => [HINGE[0] + l * Math.cos(open), 0, HINGE[2] + l * Math.sin(open)];
   let left = Infinity, right = -Infinity;
   const edge: P3[] = [[-3.35, 0, 0.55], [2.32, 0, 0], [2.15, 0, -4.15], [-2.15, 0, -4.15], reach(1.2), reach(4.7), [0, 0, load * 2.75]];
@@ -97,6 +107,14 @@ export function framing(p: Pose, pitch: number, aspect: number): Frame {
   const mix = (a: Frame, b: Frame, t: number): Frame =>
     ({ width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
   let frame = whole(p);
+  if (p.steady) {
+    // One fixed frame for the whole door movement. Only turning the furnace well away from the front leaves it.
+    const yaw = Math.atan2(Math.sin(p.yaw), Math.cos(p.yaw));
+    const away = Math.max(FRONT - yaw, yaw - FRONT_OPEN, 0);
+    const fixed = whole({ ...p, yaw: FRONT, door: 0, load: 0 });
+    fixed.y += Math.min(1, swing(p.door, p.wide)) * 0.14; // Room above for the hoses on the open door.
+    frame = mix(fixed, frame, eased((away - 0.12) / 0.5));
+  }
   const c = eased(p.controls), e = eased(p.explode);
   if (c) {
     // Wide screens keep part of the furnace in view, so it is clear what the cabinet belongs to.

@@ -8,15 +8,15 @@ import open from "./stills/open.webp";
  * where the 3D furnace will be, at any size of frame.
  */
 export const PAD = [1.3, 1.16] as const;
-const STILLS = { closed: { shape: 0.97123, image: closed }, open: { shape: 1.35902, image: open } };
+const STILLS = { closed: { shape: 0.99379, image: closed }, open: { shape: 0.99379, image: open } };
 
-export function Still({ name, alt, visible, preload }: { name: keyof typeof STILLS; alt: string; visible: boolean; preload?: boolean }) {
+export function Still({ name, alt, visible, preload, reserve, onLoad }: { name: keyof typeof STILLS; alt: string; visible: boolean; preload?: boolean; /** Must appear in the same frame if the 3D stops. */ reserve?: boolean; onLoad?: () => void }) {
   const { shape, image } = STILLS[name];
   const width = `calc(min(100cqw, ${(100 * shape).toFixed(3)}cqh) * ${PAD[0]})`;
   return (
     <Image
-      src={image} alt={alt} preload={preload} loading={preload ? undefined : name === "open" ? "eager" : "lazy"}
-      quality={90} sizes={`(min-aspect-ratio: 1/1) ${Math.round(85 * shape * PAD[0])}vh, 130vw`} draggable={false} style={{ width }}
+      src={image} alt={alt} onLoad={onLoad} preload={preload} loading={preload ? undefined : name === "open" ? "eager" : "lazy"}
+      decoding={reserve ? "sync" : "async"} quality={90} sizes={`(min-aspect-ratio: 1/1) ${Math.round(95 * shape * PAD[0])}vh, 130vw`} draggable={false} style={{ width }}
       className={`absolute left-1/2 top-1/2 h-auto max-w-none -translate-x-1/2 -translate-y-1/2 mix-blend-plus-lighter ${visible ? "transition-none" : "opacity-0 transition-opacity duration-500 ease-linear"}`}
     />
   );

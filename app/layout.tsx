@@ -34,8 +34,8 @@ export const viewport: Viewport = { themeColor: "#0a2628" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={archivo.variable}>
-      <body className="antialiased" style={{ "--strip": designConcept ? "2rem" : "0rem" } as React.CSSProperties}>
-        {designConcept && <p className="flex h-8 items-center justify-center bg-soft text-sm font-semibold text-graphite">{t.ui.concept}</p>}
+      <body className="antialiased" style={{ "--strip": designConcept ? "1.75rem" : "0rem" } as React.CSSProperties}>
+        {designConcept && <p className="flex h-7 items-center justify-center bg-[#0a2628] text-[.8rem] font-medium text-soft">{t.ui.concept}</p>}
         {children}
       </body>
     </html>

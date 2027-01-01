@@ -135,7 +135,7 @@ export function Furnace({ pose, kit: { parts, paint, art } }: { pose: RefObject<
     root.current.rotation.y = p.yaw;
     // First the handwheels unscrew and drop clear, then the door swings.
     const undo = smooth(p.door / 0.34);
-    door.current.rotation.y = -swing(p.door);
+    door.current.rotation.y = -swing(p.door, p.wide);
     clamps.current.forEach((c) => { if (c) c.rotation.y = smooth((p.door - 0.12) / 0.26) * 1.25; });
     wheels.current.forEach((w) => { if (w) { w.rotation.z = undo * 5; w.position.z = undo * 0.05; } });
     // The exploded view slides each group forward along the furnace's own length.

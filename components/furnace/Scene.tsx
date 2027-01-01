@@ -2,6 +2,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { startTransition, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import * as THREE from "three";
 import { assemble, Furnace, type Kit } from "./Furnace";
 import { CABINET_SPOT, eased, framing, LABELS, rest, turnedBy, type Goal, type Pose } from "./pose";
@@ -55,10 +56,12 @@ function Director({ goal, pose, moving, labels }: DirectorProps) {
     // A slow turn from side to side. It eases in from rest, so the first 3D frame is the still picture.
     if (g.sway && !g.snap && moving) {
       v.pace = Math.min(1, v.pace + dt / 2);
-      v.sway += dt * 0.16;
-      g.yaw += Math.cos(v.sway) * dt * 0.1 * v.pace * v.pace;
+      v.sway += dt * 0.45 * v.pace;
     }
-    p.yaw = follow(p.yaw, g.yaw, g.scrub ? 9 : 5);
+    // Four degrees to either side, two with the door open: the open door reaches far out and would come near the text.
+    // Pausing holds the angle it has reached.
+    const aside = g.sway === undefined ? 0 : Math.sin(v.sway) * (0.07 - 0.035 * eased(p.door));
+    p.yaw = follow(p.yaw, g.yaw + aside, g.scrub ? 9 : v.pace < 1 || g.sway === false ? 5 : 3);
     if (moving || now) {
       p.door = towards(p.door, g.door, 3.6);
       p.load = towards(p.load, g.load, 2.6);
@@ -66,6 +69,8 @@ function Director({ goal, pose, moving, labels }: DirectorProps) {
       p.explode = towards(p.explode, g.explode, 2);
     }
     p.spread = g.spread;
+    p.wide = g.wide;
+    p.steady = g.steady;
     v.pitch = follow(v.pitch, g.pitch, g.scrub ? 9 : 5);
     g.jump = false;
 
@@ -161,11 +166,29 @@ function Pace({ onSlow }: { onSlow: () => void }) {
   return null;
 }
 
+/**
+ * Notices in the same frame that the 3D has stopped. The browser empties the canvas first and reports it
+ * later, so waiting for its message would show an empty space for a moment.
+ */
+function Watch({ onLost }: { onLost: () => void }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const context = gl.getContext();
+    let id = requestAnimationFrame(function look() {
+      if (context.isContextLost()) flushSync(onLost);
+      else id = requestAnimationFrame(look);
+    });
+    const told = () => { cancelAnimationFrame(id); onLost(); };
+    gl.domElement.addEventListener("webglcontextlost", told);
+    return () => { cancelAnimationFrame(id); gl.domElement.removeEventListener("webglcontextlost", told); };
+  }, [gl, onLost]);
+  return null;
+}
+
 type SceneProps = { labels?: RefObject<(HTMLElement | null)[]>; goal: RefObject<Goal>; light: boolean; running: boolean; moving: boolean; onReady: () => void; onLost: () => void };
 
 export default function Scene({ labels, goal, light, running, moving, onReady, onLost }: SceneProps) {
   const pose = useRef<Pose>({ ...rest, yaw: goal.current.yaw });
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [kit, setKit] = useState<Kit>();
   const [warm, setWarm] = useState(false);
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, light ? 1.75 : 1.5));
@@ -181,15 +204,8 @@ export default function Scene({ labels, goal, light, running, moving, onReady, o
     return () => { alive = false; made?.dispose(); };
   }, [light, onLost]);
 
-  useEffect(() => {
-    const el = canvas.current;
-    el?.addEventListener("webglcontextlost", onLost);
-    return () => el?.removeEventListener("webglcontextlost", onLost);
-  }, [onLost]);
-
   return (
     <Canvas
-      ref={canvas}
       shadows={{ type: THREE.PCFShadowMap }}
       frameloop={warm && running ? "always" : "never"}
       dpr={dpr}
@@ -208,6 +224,7 @@ export default function Scene({ labels, goal, light, running, moving, onReady, o
       }}
       aria-hidden
     >
+      <Watch onLost={onLost} />
       <Director goal={goal} pose={pose} moving={moving} labels={labels} />
       <Lamps light={light} pose={pose} />
       {kit && <Studio kit={kit} />}
