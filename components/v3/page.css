@@ -249,3 +249,23 @@
   .v3-load .v3-outline { width: fit-content; }
 }
 @media (min-width: 1240px) { .v3-sizes { grid-template-columns: 13.5rem 1fr; } }
+
+/* Contract nitriding: deep blue, the workshop photo runs out to the right edge */
+.v3-contract { --ink: #f3f6f2; padding: 4rem 1.25rem; background: #0d2a57; color: var(--ink); }
+.v3-contract :focus-visible { outline-color: var(--ink); }
+.v3-contract img { width: calc(100% + 2.5rem); max-width: none; height: auto; margin: 2rem -1.25rem; }
+.v3-contract p { max-width: 30ch; font-size: 1.35rem; font-weight: 600; line-height: 1.35; }
+.v3-contract .v3-job { margin-block: 1rem 2rem; font-size: 1.05rem; font-weight: 400; }
+
+@media (min-width: 1024px) {
+  .v3-contract {
+    display: grid; grid-template: "title photo" 1fr "words photo" auto / minmax(0, 1fr) min(62vw, 1280px);
+    column-gap: 3rem; padding: 0 0 0 3rem;
+  }
+  .v3-contract h2 { z-index: 1; align-self: start; margin: 3.5rem 0 1.5rem; font-size: min(5.9vw, 7.4rem); }
+  .v3-contract img { grid-area: photo; width: 100%; max-width: 1280px; min-height: 100%; margin: 0; object-fit: cover; }
+  .v3-contract > div { padding-bottom: 3.5rem; }
+  .v3-contract p { font-size: min(1.75vw, 1.8rem); }
+  .v3-contract .v3-job { font-size: 1.1rem; }
+  .v3-contract .v3-outline { width: fit-content; }
+}
