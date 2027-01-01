@@ -14,8 +14,14 @@ export const company = {
   emails: ["srthermal.solution@gmail.com", "srtssales@gmail.com"],
   address: ["Gat No. 1544, Sonawane Wasti Road,", "Near Vikas Anath Ashram,", "Chikhali, Pune 411062,", "Maharashtra, India"],
   map: "https://www.google.com/maps/search/?api=1&query=S.R.%20Thermal%20Solution%2C%20Gat%20No%201544%2C%20Sonawane%20Wasti%20Road%2C%20Chikhali%2C%20Pune%20411062",
-  /* Add { label, href } entries once the social addresses are known. The footer shows them automatically. */
-  social: [] as { label: string; href: string }[],
+  /* From the client's current website. */
+  social: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/srthermalsolution/" },
+    { label: "YouTube", href: "https://www.youtube.com/channel/UC3U1sWzRuSyB3qfFJAtKqlA" },
+    { label: "Facebook", href: "https://www.facebook.com/people/SRthermalsolution/61560183087003/" },
+    { label: "Instagram", href: "https://www.instagram.com/srthermal_solution/" },
+    { label: "X", href: "https://x.com/srthermal" },
+  ],
 };
 
 export const clients = [

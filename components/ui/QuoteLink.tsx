@@ -1,11 +1,14 @@
 "use client";
 
+import type { SizeValues } from "@/components/v3/Sizes";
+
 export const QUOTE_EVENT = "quote:select";
 
 export type QuoteRequest = {
   product: string;
-  /** Extra lines from the configurator, such as part shape, load and size. */
+  /** From "Built for your load": process and part shape. */
   details?: { label: string; value: string }[];
+  sizes?: SizeValues;
 };
 
 /** Scrolls to the quote form and fills in what the visitor already chose. */
