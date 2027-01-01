@@ -183,8 +183,11 @@
 .v3-also { padding: 3rem 1.25rem 4rem; background: #fff; }
 .v3-also h3 { font-size: 1.75rem; font-stretch: 110%; font-weight: 800; letter-spacing: -.03em; }
 .v3-also ul { margin-top: 1rem; }
-.v3-also li { display: flex; min-height: 3.75rem; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid #c9d3d2; font-size: 1.1rem; }
-.v3-also li .v3-link { flex: none; font-size: 1rem; }
+.v3-also li { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: 1.25rem; padding: 1.1rem 0; border-top: 1px solid #c9d3d2; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+.v3-also li span { display: block; }
+.v3-also li .v3-link { margin-top: .25rem; font-size: 1rem; }
+.v3-also-pic { display: grid; height: 8rem; place-items: center; }
+.v3-also-pic img { width: auto; height: auto; max-height: 8rem; max-width: 100%; }
 
 @media (min-width: 1024px) {
   .v3-big { font-size: min(7.6vw, 9rem); }
@@ -199,9 +202,12 @@
   .v3-lineup li + li > div { margin-left: -2.5rem; padding-left: 2.5rem; }
   .v3-lineup h3 { margin-top: 1.75rem; font-size: min(2.05vw, 2.5rem); }
   .v3-lineup .v3-link { justify-self: start; }
-  .v3-also { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; padding: 5.5rem 3rem 6.5rem; }
+  .v3-also { padding: 5.5rem 3rem 6.5rem; }
   .v3-also h3 { font-size: min(2.6vw, 2.9rem); line-height: 1; }
-  .v3-also ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; margin: 0; }
+  .v3-also ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; margin-top: 2.5rem; }
+  .v3-also li { grid-template-columns: 14rem 1fr; gap: 2rem; padding: 1.75rem 0; font-size: 1.5rem; }
+  .v3-also-pic { height: 12rem; }
+  .v3-also-pic img { max-height: 12rem; }
 }
 
 /* Built for your load: one sentence to complete, then the answer */
