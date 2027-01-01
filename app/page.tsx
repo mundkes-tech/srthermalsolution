@@ -3,6 +3,7 @@ import { Header } from "@/components/v3/Header";
 import { Hero } from "@/components/v3/Hero";
 import { Load } from "@/components/v3/Load";
 import { MobileBar } from "@/components/v3/MobileBar";
+import { Parts } from "@/components/v3/Parts";
 import { Quote } from "@/components/sections/Quote";
 import { Clients } from "@/components/v3/Clients";
 import { Contract } from "@/components/v3/Contract";
@@ -51,6 +52,7 @@ export default function Home() {
         <Furnaces />
         <Load />
         <Contract />
+        <Parts />
         {/* The form from version 2 stands in until section 10 is built, so the quote links already work. */}
         <Quote countries={getCountries(defaultLanguage)} />
       </main>

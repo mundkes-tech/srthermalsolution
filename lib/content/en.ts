@@ -165,16 +165,16 @@ export const en = {
   parts: {
     title: "Spare parts",
     text: "Parts to keep your furnace running.",
-    items: [
-      { name: "Control valves", image: "control-valves", w: 270, h: 308 },
-      { name: "Twin-fan cooler", image: "twin-fan-cooler", w: 498, h: 242 },
-      { name: "Pressure gauges", image: "pressure-gauges", w: 298, h: 312 },
-    ],
+    /* Largest pictures on the client's own website. Same order as PICTURES in components/v3/Parts.tsx. */
+    items: ["Control valves", "Pressure gauges", "Air oil coolers", "Thyristors", "Fans"],
+    one: "Spare part",
     action: "Ask for a part",
     product: "Furnace spare parts",
   },
   millivolt: {
     title: "Authorized distributor and partner of Millivolt",
+    text: "Sensors and probes for the furnace atmosphere.",
+    items: ["Hydrogen sensor H2S", "Sensor module SM01", "Oxygen probe SSK01"],
     action: "Ask about Millivolt instruments",
     product: "Millivolt instruments",
     alt1: "Millivolt instrument with a green display",

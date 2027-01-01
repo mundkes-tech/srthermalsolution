@@ -71,3 +71,11 @@ The 3D furnace on the website was made from two photos. These parts are not visi
 ## Homepage top, please check
 
 41. Closed. "24/7 Service Support" is on the client's About page: https://srthermalsolution.com/pit-type-tempering-furnace-manufacturer-in-india/
+
+## Products and parts, please check
+
+42. Millivolt: the certificate on your website says you may sell all Millivolt GmbH products in India. May you also sell them to customers in other countries? The homepage does not say which countries.
+43. Millivolt: the homepage names three products from your website: hydrogen sensor H2S, sensor module SM01 and oxygen probe SSK01. Are these the right three to show?
+44. Spare parts: the homepage shows control valves, pressure gauges, air oil coolers, thyristors and fans. Are these the parts customers ask for most?
+45. Furnace drawings: the three large drawings on the homepage are 860 pixels wide on your website. Do you have larger files or the original CAD views? The drawings of the sealed quench and tempering furnaces are only about 350 pixels wide and cut off at the top.
+46. Contract nitriding: the photo is the one your website uses for job work. Was it taken at Nitride Technology or in your own workshop?

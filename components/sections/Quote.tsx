@@ -15,7 +15,9 @@ const products = [
   ...t.furnaces.more.map((f) => f.name),
   t.contract.product,
   t.parts.product,
+  ...t.parts.items.map((p) => `${t.parts.one}: ${p}`),
   t.millivolt.product,
+  ...t.millivolt.items.map((m) => `Millivolt: ${m}`),
   ...t.quote.others,
 ];
 
