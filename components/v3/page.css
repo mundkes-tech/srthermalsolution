@@ -165,3 +165,41 @@
   .v3-story-still { padding: 7rem 3rem; }
   .v3-story-still ol { grid-template-columns: 1fr 1fr; gap: 4rem 3rem; margin-top: 3rem; }
 }
+
+/* Shared by the sections after the machine story */
+.v3-big { font-size: min(13vw, 3.6rem); font-stretch: 110%; font-weight: 820; letter-spacing: -.04em; line-height: .95; }
+.v3-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.v3-link:hover { text-decoration-thickness: 4px; }
+
+/* What we build: three machines on one workshop floor, then a plain list */
+.v3-build { --wall: #eef2f1; --ground: #d3dddb; padding-top: 4rem; background: var(--wall); }
+.v3-build > .v3-big { padding-inline: 1.25rem; }
+.v3-lineup { margin-top: 2rem; }
+.v3-lineup li { padding: 0 1.25rem 2rem; }
+.v3-lineup li > div { margin-inline: -1.25rem; padding-inline: 2.5rem; background: linear-gradient(var(--wall) 62%, var(--ground) 62%, var(--wall)); }
+.v3-lineup img { width: 100%; height: auto; margin-inline: auto; }
+.v3-lineup h3 { margin-top: 1.25rem; font-size: 1.75rem; font-stretch: 110%; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.v3-lineup p { max-width: 34ch; margin-block: .5rem .25rem; text-wrap: balance; font-size: 1.1rem; line-height: 1.4; }
+.v3-also { padding: 3rem 1.25rem 4rem; background: #fff; }
+.v3-also h3 { font-size: 1.75rem; font-stretch: 110%; font-weight: 800; letter-spacing: -.03em; }
+.v3-also ul { margin-top: 1rem; }
+.v3-also li { display: flex; min-height: 3.75rem; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid #c9d3d2; font-size: 1.1rem; }
+.v3-also li .v3-link { flex: none; font-size: 1rem; }
+
+@media (min-width: 1024px) {
+  .v3-big { font-size: min(7.6vw, 9rem); }
+  .v3-build { padding-top: 6.5rem; }
+  .v3-build > .v3-big { padding-inline: 3rem; }
+  /* Every row lines up across the three machines: picture, name, text, link. */
+  .v3-lineup {
+    display: grid; grid-template: auto auto auto auto / 521fr 464fr 422fr; column-gap: 2.5rem; margin-top: -1rem; padding: 0 3rem 4.5rem;
+  }
+  .v3-lineup li { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; padding: 0; }
+  .v3-lineup li > div { display: grid; align-items: end; margin: 0 -3rem; padding: 0 3rem 1.5rem; background: linear-gradient(transparent 66%, var(--ground) 66%); }
+  .v3-lineup li + li > div { margin-left: -2.5rem; padding-left: 2.5rem; }
+  .v3-lineup h3 { margin-top: 1.75rem; font-size: min(2.05vw, 2.5rem); }
+  .v3-lineup .v3-link { justify-self: start; }
+  .v3-also { display: grid; grid-template-columns: 4fr 8fr; gap: 3rem; padding: 5.5rem 3rem 6.5rem; }
+  .v3-also h3 { font-size: min(2.6vw, 2.9rem); line-height: 1; }
+  .v3-also ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; margin: 0; }
+}

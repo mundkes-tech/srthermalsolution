@@ -2,9 +2,12 @@ import { MachineProvider } from "@/components/furnace/Machine";
 import { Header } from "@/components/v3/Header";
 import { Hero } from "@/components/v3/Hero";
 import { MobileBar } from "@/components/v3/MobileBar";
+import { Quote } from "@/components/sections/Quote";
 import { Clients } from "@/components/v3/Clients";
+import { Furnaces } from "@/components/v3/Furnaces";
 import { Story } from "@/components/v3/Story";
-import { company, t } from "@/lib/content";
+import { company, defaultLanguage, t } from "@/lib/content";
+import { getCountries } from "@/lib/countries";
 import "@/components/v3/page.css";
 
 // Rebuilt daily so the year in the footer stays correct.
@@ -43,6 +46,9 @@ export default function Home() {
           <Clients />
           <Story />
         </MachineProvider>
+        <Furnaces />
+        {/* The form from version 2 stands in until section 10 is built, so the quote links already work. */}
+        <Quote countries={getCountries(defaultLanguage)} />
       </main>
       <MobileBar />
     </div>
